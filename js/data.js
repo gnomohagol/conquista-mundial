@@ -179,7 +179,7 @@ const DATA = {
    campos:[
      {k:'cap', t:'¿Cuál es la capital de {name}?'},
      {k:'cur', t:'¿Qué moneda usa hoy {name}?'},
-     {k:'cur100', t:'¿Qué moneda se usaba en {name} hace 100 años (hacia 1926)?'},
+     {k:'cur100', t:'¿Qué moneda se usaba en {name} hacia 1926?'},
      {k:'trad', t:'¿Cuál de estas cosas es típica de {name}?'},
      {k:'lang', t:'¿Qué idioma se habla en {name}?'}],
    extras:{ cur100:['Rublo zarista','Corona austrohúngara','Marco finlandés','Peso','Chelín'], cur:['Dólar','Yen','Peso','Libra egipcia'] }

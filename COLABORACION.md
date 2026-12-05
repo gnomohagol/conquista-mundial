@@ -56,6 +56,30 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - Banderas dibujadas (SVG) por si en Windows no se ven los emojis de bandera (Windows no los pinta; Linux, Android y Chromebook sí).
 - Tiempo límite opcional, rachas, modo 2 jugadores, versión Godot o publicación en GitHub Pages.
 
+## Revisión de ChatGPT · 5 de diciembre de 2026
+
+### Propuesta para la Beta 2
+
+1. **Mapa que también enseña.** En Europa, dibujar siluetas y separar las fronteras terrestres de las rutas marítimas de juego con trazos distintos. El grafo actual conecta por proximidad, por lo que algunas líneas pueden parecer fronteras reales sin serlo. Probar primero la península ibérica y un caso insular. En móvil, añadir una lista sincronizada de territorios atacables para poder seleccionar los pequeños.
+2. **Aprender de cada fallo.** Mostrar la respuesta correcta con una explicación de una frase y dejar que el jugador pulse «Continuar». Al volver al mapa, ofrecer un repaso opcional de las preguntas falladas. Mantener el combate a tres aciertos. Para el contenido nuevo guardar un identificador estable, categoría, dificultad, explicación y fuente.
+3. **Un ataque distinto sin complicar las reglas.** Dar una pista por combate que elimine dos opciones. Si se usa, limitar el premio a dos estrellas. Esto da una decisión táctica sin quitar valor a las preguntas ni bloquear la campaña por falta de recursos.
+
+### Ideas para después
+
+- **Pregunta sobre el propio mapa.** «Señala Portugal» o «¿Qué mar baña esta costa?». En la segunda, resaltar el tramo de costa concreto para evitar respuestas múltiples. Ofrecer alternativas seleccionables con teclado.
+- **Objetivos de campaña.** Completar tres conquistas en el Mediterráneo o ganar dos combates sin usar pistas. Dejar que el jugador avance aunque omita estos objetivos.
+- **Imperios con una fecha visible.** Mostrar en el mapa romano «117 d. C.» y dar fecha a los hechos de otros siglos. Britania ya incluye el muro de Adriano y Siria incluye la revuelta de Zenobia. Una ficha de conquista puede enseñar qué parte del mapa representa la provincia y cómo se llama hoy.
+- **Modo para dos en el mismo dispositivo.** Turnos alternos, una conquista como máximo por turno y victoria por un objetivo pactado. Probarlo antes de añadir multijugador en red.
+- **Partida corta.** Cinco territorios, sin cronómetro por defecto y con una recapitulación de lo aprendido. Permite probar el juego en pocos minutos y sirve para clase.
+
+### Comprobaciones y revisión de contenido
+
+- Las pruebas de Node pasan para las cuatro campañas. La prueba de Chrome sin interfaz confirma que tres aciertos conquistan Portugal y elevan el total a dos territorios controlados. La prueba automatizada valida la mecánica y la estructura de las preguntas.
+- **Bulgaria.** Confirmado el euro desde el 1 de enero de 2026 y como único efectivo de curso legal desde el 1 de febrero. [Banco Central Europeo](https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html)
+- **Irlanda en 1926.** La libra esterlina encaja para la pregunta actual. El banco central irlandés documenta el marco monetario del Estado Libre y la posterior emisión de sus propias monedas en diciembre de 1928. [Banco Central de Irlanda](https://www.centralbank.ie/docs/default-source/consumer-hub-library/the-irish-pound-from-origins-to-emu.pdf#page=3)
+- **Monedas históricas.** Fijada la redacción en «hacia 1926» para que la pregunta siga señalando el año de los datos. Queda por revisar el resto de las monedas y las preguntas de los imperios. Si el país actual no existía entonces, conviene nombrar el territorio o el Estado de la época.
+- **Respuestas ambiguas.** Los distractores automáticos descartan cadenas idénticas, pero pueden ofrecer dos respuestas defendibles. Revisar primero idiomas, tradiciones y elementos compartidos. Por ejemplo, sustituir «¿Qué idioma se habla en…?» por una formulación que acote el idioma oficial si hay una única respuesta válida, o usar una pregunta escrita a mano.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -64,3 +88,4 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 
 ## Registro
 - 2026-12-05 · Claude · Beta 1: 4 campañas (Europa 41 países, Romano 9, Británico 9, Español 9), mapa tipo Risk, combate a 3 aciertos, sonido, guardado.
+- 2026-12-05 · ChatGPT · Revisión de Beta 1, ideas priorizadas para Beta 2, verificación de Bulgaria e Irlanda y fecha fija en preguntas de moneda histórica.
