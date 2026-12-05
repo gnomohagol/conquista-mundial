@@ -20,11 +20,11 @@
   $('hint').click();
   expect($('opts').querySelectorAll('.gone').length === 2 && B.hinted, 'La pista no descarta 2 opciones');
   answer((B.q.ans + 1) % 4 === [...$('opts').children].findIndex(b => b.classList.contains('gone')) ? (B.q.ans + 2) % 4 : (B.q.ans + 1) % 4);
-  await wait(1200);
+  await wait(3000);
   expect($('msg').querySelector('button'), 'Tras fallar debe haber botón Continuar');
   $('msg').querySelector('button').click(); await wait(100);
   expect(B.me === 2 && B.fails.length === 1, 'Fallo no registrado');
-  for (let k = 0; k < 3; k++) { B.q && answer(B.q.ans); await wait(1400); }
+  for (let k = 0; k < 3; k++) { B.q && answer(B.q.ans); await wait(3000); }
   expect(conq.has(first) && $('end').style.display === 'block', 'No se completó el combate');
   expect($('end').innerText.includes('Para repasar') && save.europa.stars === 2, 'Falta repaso o tope de 2 estrellas');
   expect($('survivors').querySelectorAll('span:not(.dead)').length === 2, 'Faltan supervivientes en el resumen');

@@ -214,6 +214,7 @@ function battle(i) {
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
   $('meN').textContent = 'Tu ejército'; $('enN').textContent = t.icon + ' ' + t.name;
   soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
+  for (const side of ['me', 'en']) { $(side + 'F').classList.remove('fallen', 'hurt'); setFrame(side, 0); }
   nextQ();
 }
 function nextQ() {
@@ -222,25 +223,48 @@ function nextQ() {
   const o = $('opts'); o.innerHTML = ''; o.className = q.flags ? 'flags' : '';
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
 }
-function shoot(fromLeft) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
-  const army = $(fromLeft ? 'meS' : 'enS');
-  army.classList.add('advance');
-  army.addEventListener('animationend', () => army.classList.remove('advance'), {once:true});
+// ---- legionarios animados (fotogramas de vídeo recortados; ver tools/prep_legionarios.py) ----
+const FRAMES = 30, RELEASE = 18, REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FR = { me: [], en: [] };
+for (const [side, dir] of [['me', 'azul'], ['en', 'rojo']])
+  for (let i = 0; i < FRAMES; i++) { const im = new Image(); im.src = `assets/legionarios/${dir}/${String(i).padStart(2, '0')}.webp`; FR[side].push(im); }
+const setFrame = (side, i) => { $(side + 'Img').src = FR[side][i].src; };
+function throwAnim(side, onRelease) {      // reproduce el lanzamiento; llama a onRelease al soltar el pilum
   return new Promise(res => {
-    const ar = $('arena'), w = ar.clientWidth, ball = document.createElement('div'); ball.className = 'ball'; ar.appendChild(ball);
-    const a = fromLeft ? 90 : w - 110, b = fromLeft ? w - 110 : 90;
-    ball.animate([{ left: a + 'px' }, { left: b + 'px' }], { duration: 450, easing: 'ease-in' });
-    setTimeout(() => { ball.remove(); res(); }, 460);
+    if (REDUCED()) { onRelease(); return res(); }
+    let i = 0; const t = setInterval(() => {
+      setFrame(side, i); if (i === RELEASE) onRelease(); i++;
+      if (i >= FRAMES) { clearInterval(t); setTimeout(() => { setFrame(side, 0); res(); }, 150); }
+    }, 42);
   });
+}
+function fly(from, to) {                   // pilum volando de un legionario al otro
+  if (REDUCED()) return Promise.resolve();
+  return new Promise(res => {
+    const ar = $('arena').getBoundingClientRect(), a = $(from + 'Img').getBoundingClientRect(), b = $(to + 'Img').getBoundingClientRect();
+    const me = from === 'me';
+    const sx = a.left - ar.left + a.width * (me ? 0.5 : 0.42), sy = a.top - ar.top + a.height * (me ? 0.2 : 0.2);
+    const ex = b.left - ar.left + b.width * (me ? 0.58 : 0.42), ey = b.top - ar.top + b.height * 0.42;
+    const ang = Math.atan2(ey - sy, ex - sx) * 180 / Math.PI + (me ? 0 : 180);
+    const el = document.createElement('div'); el.className = 'pilum'; if (me) el.style.transform = `translate(${sx}px,${sy}px) rotate(${ang}deg)`;
+    $('arena').appendChild(el);
+    const tr = (x, y) => `translate(${x}px,${y}px) rotate(${ang + (me ? 0 : 0)}deg) ${me ? 'scaleX(-1)' : ''}`;
+    el.animate([{ transform: tr(sx, sy) }, { transform: tr((sx + ex) / 2, (sy + ey) / 2 - 30) }, { transform: tr(ex, ey) }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => { el.remove(); res(); }, 430);
+  });
+}
+function hurt(side) { const f = $(side + 'F'); f.classList.remove('hurt'); void f.offsetWidth; f.classList.add('hurt'); }
+async function attack(from, to, onHit) {
+  let release; const rel = new Promise(r => { release = r; });
+  const done = throwAnim(from, release); await rel; await fly(from, to); hurt(to); onHit(); await done;
 }
 async function answer(k) {
   if (B.busy) return; B.busy = true;
   const q = B.q, ok = k === q.ans, bs = $('opts').children;
   bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); [...bs].forEach(b => b.disabled = true);
-  if (ok) { beep([660, 880], .1); $('msg').textContent = '🎯 ¡Acierto! Disparas…'; await shoot(true); B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }
-  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = '❌ Fallo. Respuesta: ' + q.opts[q.ans] + ' — ¡te disparan!'; await shoot(false); B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }
-  if (ok) await new Promise(r => setTimeout(r, 700));
+  if (ok) { beep([660, 880], .1); $('msg').textContent = '🎯 ¡Acierto! Disparas…'; await attack('me', 'en', () => { B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); if (B.en <= 0) $('enF').classList.add('fallen'); }
+  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = '❌ Fallo. Respuesta: ' + q.opts[q.ans] + ' — ¡te disparan!'; await attack('en', 'me', () => { B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }); if (B.me <= 0) $('meF').classList.add('fallen'); }
+  if (ok) await new Promise(r => setTimeout(r, 500));
   else { B.fails.push(q); await new Promise(r => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Continuar ▶'; b.style.marginLeft = '10px'; b.onclick = r; $('msg').appendChild(b); b.focus(); }); }
   if (B.en <= 0) return fin(true); if (B.me <= 0) return fin(false);
   nextQ();
