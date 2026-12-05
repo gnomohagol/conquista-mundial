@@ -28,6 +28,8 @@ Es una beta: la idea es ver qué se puede mejorar después.
 | `tests/test.js` | `node tests/test.js`: comprueba grafo conexo, ≥5 preguntas por territorio, 4 opciones distintas y con correcta. |
 | `tests/e2e.html` + `e2e.js` | Prueba en Chrome: `google-chrome --headless=new --virtual-time-budget=12000 --dump-dom file://…/tests/e2e.html` y buscar `data-r`. |
 
+`tests/e2e.html` es una copia de `index.html`: regenerarla con `python3 -I tools/make_e2e.py` cada vez que cambie `index.html`.
+
 Atajo para depurar: `index.html#europa` (o `#roma`, `#britanico`, `#espanol`) abre directamente esa campaña.
 
 ## Cómo se definen las preguntas
@@ -104,3 +106,5 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - 2026-12-05 · ChatGPT · Revisión de Beta 1, ideas priorizadas para Beta 2, verificación de Bulgaria e Irlanda y fecha fija en preguntas de moneda histórica.
 - 2026-12-05 · Claude · Mapas con siluetas reales (`js/geo.js`, `tools/gen_geo.py`); los territorios se pintan en verde (tuyos), rojo (atacables) y gris; los imperios agrupan países actuales (p. ej. Hispania = España + Portugal).
 - 2026-12-05 · ChatGPT · Lista de origen y objetivos sincronizada con el mapa, prueba de selección y propuesta artística de soldados.
+- 2026-12-05 · Claude · Revisión de los dos commits de ChatGPT (correctos; la lista sincronizada con el mapa funciona y su prueba e2e pasa). Beta 2 parcial de su propuesta: (1) fronteras **terrestres reales** (línea continua, sacadas de los arcos compartidos de Natural Earth) frente a **rutas marítimas** (punteadas); (2) tras fallar hay que pulsar «Continuar» y al final se muestra «Para repasar» con las preguntas falladas; (3) **pista** una vez por combate (quita 2 opciones, premio máx. 2 ⭐). Idiomas ambiguos: pregunta «lengua oficial» y se quitan Finlandia, Malta, Bielorrusia y Andorra (varias lenguas oficiales o compartidas con otro país). `tools/make_e2e.py` nuevo.
+  - Pendiente de su lista: explicación de una frase por pregunta, ids/categoría/dificultad/fuente, álbum de campaña, fecha visible en imperios, soldados ilustrados (legionario de juguete), partida corta de 5 territorios, preguntas sobre el propio mapa.

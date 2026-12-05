@@ -26,7 +26,7 @@ const EU = [
  ['DK','Dinamarca',56,9.5,'Copenhague','Corona danesa',null,'Hygge','Danés'],
  ['SE','Suecia',62,15,'Estocolmo','Corona sueca',null,'Fiesta de Santa Lucía','Sueco'],
  ['NO','Noruega',61,9,'Oslo','Corona noruega',null,'Celebración del 17 de mayo','Noruego'],
- ['FI','Finlandia',64,26,'Helsinki','Euro','Marco finlandés','Sauna','Finés'],
+ ['FI','Finlandia',64,26,'Helsinki','Euro','Marco finlandés','Sauna',null],
  ['IS','Islandia',64.9,-18.5,'Reikiavik','Corona islandesa',null,'Las sagas vikingas','Islandés'],
  ['EE','Estonia',58.7,25.5,'Tallin','Euro','Marca estonia','Festival de la canción','Estonio'],
  ['LV','Letonia',56.9,24.6,'Riga','Euro','Lats','Fiesta de Jāņi (solsticio de verano)','Letón'],
@@ -39,12 +39,12 @@ const EU = [
  ['MK','Macedonia del Norte',41.6,21.7,'Skopie','Denar macedonio','Dinar yugoslavo','Tavče gravče (judías al horno)','Macedonio'],
  ['AL','Albania',41.1,20,'Tirana','Lek',null,'La besa (palabra de honor)','Albanés'],
  ['UA','Ucrania',49,31,'Kiev','Grivna','Rublo soviético','Borsch y huevos pysanky','Ucraniano'],
- ['BY','Bielorrusia',53.7,27.9,'Minsk','Rublo bielorruso','Rublo soviético','Draniki (tortitas de patata)','Bielorruso'],
+ ['BY','Bielorrusia',53.7,27.9,'Minsk','Rublo bielorruso','Rublo soviético','Draniki (tortitas de patata)',null],
  ['MD','Moldavia',47.2,28.5,'Chisináu','Leu moldavo',null,'Fiesta nacional del vino','Rumano'],
  ['RU','Rusia',55.7,37.6,'Moscú','Rublo ruso','Rublo soviético','Matrioskas','Ruso'],
- ['MT','Malta',35.9,14.4,'La Valeta','Euro','Libra esterlina','El luzzu (barca de colores)','Maltés'],
+ ['MT','Malta',35.9,14.4,'La Valeta','Euro','Libra esterlina','El luzzu (barca de colores)',null],
  ['CY','Chipre',35,33,'Nicosia','Euro','Libra esterlina','Queso halloumi','Griego'],
- ['AD','Andorra',42.5,1.55,'Andorra la Vella','Euro',null,'El contrapàs (danza)','Catalán'],
+ ['AD','Andorra',42.5,1.55,'Andorra la Vella','Euro',null,'El contrapàs (danza)',null],
 ].map(([code,name,lat,lon,cap,cur,cur100,trad,lang]) =>
   ({id:code, code, name, lat, lon, icon:F(code), cap, cur, cur100, trad, lang, facts:[]}));
 
@@ -175,13 +175,13 @@ const DATA = {
  europa: {
    id:'europa', titulo:'Europa actual', icono:'🇪🇺', color:'#2a5d9f',
    desc:'Los 41 países de la Europa de hoy.', home:null, reach:5,
-   zoom:1.4, territorios:EU, flags:true, vista:{lon:[-26,46], lat:[33,68]}, r:13,
+   zoom:1.1, territorios:EU, flags:true, vista:{lon:[-26,46], lat:[33,68]}, r:13,
    campos:[
      {k:'cap', t:'¿Cuál es la capital de {name}?'},
      {k:'cur', t:'¿Qué moneda usa hoy {name}?'},
      {k:'cur100', t:'¿Qué moneda se usaba en {name} hacia 1926?'},
      {k:'trad', t:'¿Cuál de estas cosas es típica de {name}?'},
-     {k:'lang', t:'¿Qué idioma se habla en {name}?'}],
+     {k:'lang', t:'¿Cuál es la lengua oficial de {name}?'}],
    extras:{ cur100:['Rublo zarista','Corona austrohúngara','Marco finlandés','Peso','Chelín'], cur:['Dólar','Yen','Peso','Libra egipcia'] }
  },
  roma: {

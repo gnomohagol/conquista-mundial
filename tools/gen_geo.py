@@ -22,9 +22,15 @@ def ring(idx):
         p = arc(i); pts += p if not pts else p[1:]
     return pts
 countries = {}
+arc_owner = {}  # arco -> países que lo usan (frontera compartida)
 for g in topo['objects']['countries']['geometries']:
     polys = [g['arcs']] if g['type'] == 'Polygon' else g['arcs']
-    countries[g['properties']['name']] = [[ring(r) for r in poly] for poly in polys]
+    nm = g['properties']['name']
+    countries[nm] = [[ring(r) for r in poly] for poly in polys]
+    for poly in polys:
+        for r in poly:
+            for i in r: arc_owner.setdefault(i if i >= 0 else ~i, set()).add(nm)
+def borders(a, b): return any(a in o and b in o for o in arc_owner.values())
 
 # ---- recorte a la vista y simplificación ----
 def clip(pts, lo0, lo1, la0, la1):
@@ -100,7 +106,10 @@ for cid, (view, tol, terr) in CAMP.items():
     for tid, ns in terr.items():
         for n in ns: assert n in countries, n
         regs[tid] = path([q for n in ns for q in countries[n]], view, tol)
-    out[cid] = {'land': land, 'regs': regs}
+    ids = list(terr)
+    lb = [[ids[i], ids[j]] for i in range(len(ids)) for j in range(i + 1, len(ids))
+          if any(borders(x, y) for x in terr[ids[i]] for y in terr[ids[j]])]
+    out[cid] = {'land': land, 'regs': regs, 'borders': lb}
 js = '// Generado por tools/gen_geo.py (Natural Earth vía world-atlas, dominio público). No editar a mano.\nconst GEO = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(os.path.join(HERE, '..', 'js', 'geo.js'), 'w').write(js)
 print({k: round(len(json.dumps(v)) / 1024) for k, v in out.items()}, 'KB')

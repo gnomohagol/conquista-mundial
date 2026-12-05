@@ -63,7 +63,8 @@ function draw() {
   G.N.forEach((n, i) => { const d = geo.regs[n.id]; if (!d) return; const st = conq.has(i) ? 'mine' : (att.has(i) || eleccion) ? 'att' : 'free';
     h += `<path class="reg ${st}" data-i="${i}" d="${d}"><title>${n.name}</title></path>`; });
   G.edges.forEach(([i, j]) => { const a = px(G.N[i]), b = px(G.N[j]); const hot = (conq.has(i) && att.has(j)) || (conq.has(j) && att.has(i));
-    h += `<line class="edge${hot ? ' hot' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`; });
+    const land = (geo.borders || []).some(([x, y]) => (G.N[i].id === x && G.N[j].id === y) || (G.N[i].id === y && G.N[j].id === x));
+    h += `<line class="edge${land ? ' land' : ''}${hot ? ' hot' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`; });
   G.N.forEach((n, i) => { const p = px(n), r = scn.r * 0.62; const mine = conq.has(i), a = att.has(i) || eleccion;
     h += `<g class="node ${mine ? 'mine' : a ? 'att' : 'free'}" data-i="${i}"><title>${n.name}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
       <text class="fl" x="${p.x}" y="${p.y + 1}" font-size="${r * 1.3}">${n.icon}</text><text class="nm" x="${p.x}" y="${p.y + r + 12}">${n.name}</text></g>`; });
@@ -131,14 +132,14 @@ let B = null;
 function soldiers(el, n, total) { el.innerHTML = ''; for (let i = 0; i < total; i++) { const s = document.createElement('span'); s.textContent = '🪖'; if (i >= n) s.className = 'dead'; el.appendChild(s); } }
 function battle(i) {
   const t = G.N[i];
-  B = { i, t, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false };
+  B = { i, t, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
   $('meN').textContent = 'Tu ejército'; $('enN').textContent = t.icon + ' ' + t.name;
   soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
   nextQ();
 }
 function nextQ() {
-  const q = B.q = B.deck[B.n % B.deck.length]; B.n++; B.busy = false;
+  const q = B.q = B.deck[B.n % B.deck.length]; B.n++; B.busy = false; $('hint').style.display = B.hinted ? 'none' : 'inline-block';
   $('qbig').textContent = q.big || ''; $('qtxt').textContent = q.t; $('msg').textContent = 'Acierta para disparar. ¡Cuidado con el contraataque!';
   const o = $('opts'); o.innerHTML = ''; o.className = q.flags ? 'flags' : '';
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
@@ -157,19 +158,27 @@ async function answer(k) {
   bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); [...bs].forEach(b => b.disabled = true);
   if (ok) { beep([660, 880], .1); $('msg').textContent = '🎯 ¡Acierto! Disparas…'; await shoot(true); B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('shake'); beep([200, 120], .12, 'sawtooth'); }
   else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = '❌ Fallo. Respuesta: ' + q.opts[q.ans] + ' — ¡te disparan!'; await shoot(false); B.me--; soldiers($('meS'), B.me, HITS); }
-  await new Promise(r => setTimeout(r, ok ? 700 : 1500));
+  if (ok) await new Promise(r => setTimeout(r, 700));
+  else { B.fails.push(q); await new Promise(r => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Continuar ▶'; b.style.marginLeft = '10px'; b.onclick = r; $('msg').appendChild(b); b.focus(); }); }
   if (B.en <= 0) return fin(true); if (B.me <= 0) return fin(false);
   nextQ();
 }
+$('hint').onclick = () => {
+  if (!B || B.busy || B.hinted) return; B.hinted = true; $('hint').style.display = 'none';
+  const bs = [...$('opts').children]; const wrong = bs.map((_, k) => k).filter(k => k !== B.q.ans);
+  shuffle(wrong).slice(0, 2).forEach(k => { bs[k].classList.add('gone'); bs[k].disabled = true; });
+  $('msg').textContent = '💡 Pista usada: dos opciones descartadas.';
+};
+function repaso() { return B.fails.length ? `<div class="rev"><b>📖 Para repasar:</b><ul>${B.fails.map(q => `<li>${q.t.replace(/</g, '&lt;')} → <b>${q.opts[q.ans]}</b></li>`).join('')}</ul></div>` : ''; }
 function fin(win) {
   $('qbox').style.display = 'none'; const e = $('end'); e.style.display = 'block';
   if (win) {
-    const st = B.me; conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
+    const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
-    e.innerHTML = `<div class="big">🏴</div><h2>¡${B.t.name} conquistado!</h2><p>Soldados que te quedan: ${'🪖'.repeat(st)} → +${st} ⭐</p>${all ? '<h2>🏆 ¡Campaña completada!</h2>' : ''}<button class="btn" id="bk">Volver al mapa</button>`;
+    e.innerHTML = `<div class="big">🏴</div><h2>¡${B.t.name} conquistado!</h2><p>Soldados que te quedan: ${'🪖'.repeat(st)} → +${st} ⭐${B.hinted ? ' (máx. 2 por usar la pista)' : ''}</p>${repaso()}${all ? '<h2>🏆 ¡Campaña completada!</h2>' : ''}<button class="btn" id="bk">Volver al mapa</button>`;
   } else {
     beep([300, 220, 150], .2, 'sawtooth');
-    e.innerHTML = `<div class="big">💀</div><h2>Tu ejército ha sido derrotado</h2><p>${B.t.name} resiste. ¡Repasa y vuelve a intentarlo!</p><button class="btn" id="bk">Volver al mapa</button>`;
+    e.innerHTML = `<div class="big">💀</div><h2>Tu ejército ha sido derrotado</h2><p>${B.t.name} resiste. ¡Repasa y vuelve a intentarlo!</p>${repaso()}<button class="btn" id="bk">Volver al mapa</button>`;
   }
   $('bk').onclick = () => { $('battle').style.display = 'none'; draw(); };
 }
