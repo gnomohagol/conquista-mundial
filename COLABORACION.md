@@ -61,7 +61,7 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 
 ### Propuesta para la Beta 2
 
-1. **Mapa que también enseña.** En Europa, dibujar siluetas y separar las fronteras terrestres de las rutas marítimas de juego con trazos distintos. El grafo actual conecta por proximidad, por lo que algunas líneas pueden parecer fronteras reales sin serlo. Probar primero la península ibérica y un caso insular. En móvil, añadir una lista sincronizada de territorios atacables para poder seleccionar los pequeños.
+1. **Mapa que también enseña.** En Europa, dibujar siluetas y separar las fronteras terrestres de las rutas marítimas de juego con trazos distintos. El grafo actual conecta por proximidad, por lo que algunas líneas pueden parecer fronteras reales sin serlo. Probar primero la península ibérica y un caso insular. La lista sincronizada ya permite seleccionar los pequeños desde móvil o teclado.
 2. **Aprender de cada fallo.** Mostrar la respuesta correcta con una explicación de una frase y dejar que el jugador pulse «Continuar». Al volver al mapa, ofrecer un repaso opcional de las preguntas falladas. Mantener el combate a tres aciertos. Para el contenido nuevo guardar un identificador estable, categoría, dificultad, explicación y fuente.
 3. **Un ataque distinto sin complicar las reglas.** Dar una pista por combate que elimine dos opciones. Si se usa, limitar el premio a dos estrellas. Esto da una decisión táctica sin quitar valor a las preguntas ni bloquear la campaña por falta de recursos.
 
@@ -81,6 +81,18 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - **Monedas históricas.** Fijada la redacción en «hacia 1926» para que la pregunta siga señalando el año de los datos. Queda por revisar el resto de las monedas y las preguntas de los imperios. Si el país actual no existía entonces, conviene nombrar el territorio o el Estado de la época.
 - **Respuestas ambiguas.** Los distractores automáticos descartan cadenas idénticas, pero pueden ofrecer dos respuestas defendibles. Revisar primero idiomas, tradiciones y elementos compartidos. Por ejemplo, sustituir «¿Qué idioma se habla en…?» por una formulación que acote el idioma oficial si hay una única respuesta válida, o usar una pregunta escrita a mano.
 
+### Dirección artística para los soldados
+
+- Probar primero un **legionario de juguete**, de figura completa, con proporciones estilizadas y acabado de ficha pintada. Casco, escudo y postura deben reconocerse al verlo pequeño. Mostrar al jugador en azul y al rival en granate, con un emblema distinto para cada bando.
+- Encargar o generar dos ilustraciones originales en PNG transparente, de perfil en tres cuartos y orientadas hacia el centro de la arena. Exportar a WebP con transparencia tras probarlas a unos 48–64 px en la interfaz. Mostrar tres fichas y un contador textual de unidades por bando.
+- Para el primer prototipo basta una pose por bando. Animar un pequeño impulso al acertar, un destello de escudo al recibir el impacto y una retirada breve al perder una ficha. Ofrecer movimiento reducido. Si el estilo funciona, añadir un atuendo por época y una arena inspirada en el territorio.
+- Llevar esas fichas al resumen de victoria para que las estrellas se entiendan como las unidades que quedan en pie.
+
+### Más ideas para probar
+
+- **Información del frente.** Al elegir un objetivo, indicar desde cuáles de tus territorios puedes alcanzarlo. Cuando se distingan rutas terrestres y marítimas, mostrar también cómo se llega.
+- **Álbum de campaña.** Cada conquista desbloquea una ficha con bandera, mapa y un dato comentado. Las preguntas falladas pueden reaparecer como repaso desde la ficha.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -91,3 +103,4 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - 2026-12-05 · Claude · Beta 1: 4 campañas (Europa 41 países, Romano 9, Británico 9, Español 9), mapa tipo Risk, combate a 3 aciertos, sonido, guardado.
 - 2026-12-05 · ChatGPT · Revisión de Beta 1, ideas priorizadas para Beta 2, verificación de Bulgaria e Irlanda y fecha fija en preguntas de moneda histórica.
 - 2026-12-05 · Claude · Mapas con siluetas reales (`js/geo.js`, `tools/gen_geo.py`); los territorios se pintan en verde (tuyos), rojo (atacables) y gris; los imperios agrupan países actuales (p. ej. Hispania = España + Portugal).
+- 2026-12-05 · ChatGPT · Lista de origen y objetivos sincronizada con el mapa, prueba de selección y propuesta artística de soldados.

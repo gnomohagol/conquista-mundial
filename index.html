@@ -17,9 +17,9 @@ header h1{font-size:1.2rem;margin:0;color:var(--gold);flex:1}
 .camp:hover{border-color:var(--gold)}
 .camp .ic{font-size:3rem}.camp h3{margin:.3em 0}.camp p{font-size:.9rem;opacity:.85;min-height:2.6em}
 .bar{height:8px;background:#0d0b08;border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--gold)}
-#game{display:none;grid-template-columns:1fr 280px;gap:10px;padding:10px}
-@media(max-width:800px){#game{grid-template-columns:1fr}}
-#mapwrap{position:relative;max-height:82vh;overflow:auto;background:radial-gradient(#2c4d63,#173040);border:3px solid #5a4727;border-radius:10px;overflow:hidden}
+#game{display:none;grid-template-columns:minmax(0,1fr) 280px;gap:10px;padding:10px}
+@media(max-width:800px){#game{grid-template-columns:minmax(0,1fr)}}
+#mapwrap{position:relative;max-height:82vh;overflow:auto;background:radial-gradient(#2c4d63,#173040);border:3px solid #5a4727;border-radius:10px}
 svg{width:100%;height:auto;display:block}
 #zoom{position:sticky;top:6px;float:right;margin:6px;z-index:3;display:flex;gap:4px}#zoom button{width:34px;height:34px;font-size:1.2rem;background:#0d0b08cc;border:1px solid var(--gold);border-radius:8px}
 .land{fill:#3d4a3f;stroke:#5d6e60;stroke-width:.8}
@@ -39,7 +39,12 @@ svg{width:100%;height:auto;display:block}
 aside{background:var(--card);border:1px solid #3a2f1d;border-radius:10px;padding:12px;max-height:80vh;overflow:auto}
 aside h3{margin:.2em 0 .5em;color:var(--gold)}
 .li{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:#3a1d1d;border:1px solid #7a3b3b;border-radius:8px;padding:6px 10px;margin:4px 0}
-.li:hover{background:#5a2a2a}
+#aBody .li{min-height:44px}
+.li:hover,.li:focus-visible,.li.highlight{background:#5a2a2a;border-color:var(--gold)}
+.li:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.reg.highlight{fill:#e05555;stroke:#ffe09a;stroke-width:3}
+.node.highlight circle{stroke:#fff4c2;stroke-width:6;animation:none}
+@media(max-width:800px){#mapwrap{max-height:52vh}#aBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px}#aBody p{grid-column:1/-1;margin:.3em 0}}
 #battle{display:none;position:fixed;inset:0;background:#0b0907f2;z-index:10;overflow:auto}
 .bwrap{max-width:820px;margin:0 auto;padding:14px}
 .arena{position:relative;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#6b8f4e,#4a6a35);border:3px solid #3a2f1d;border-radius:12px;padding:14px 20px;height:150px}
@@ -72,7 +77,7 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 <p style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.</p></section>
 
 <section id="game"><div id="mapwrap"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><svg id="svg"></svg></div>
-<aside><h3 id="aTit"></h3><div id="aBody"></div></aside></section>
+<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div></aside></section>
 
 <div id="battle"><div class="bwrap">
  <div class="arena" id="arena">

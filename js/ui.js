@@ -68,17 +68,57 @@ function draw() {
     h += `<g class="node ${mine ? 'mine' : a ? 'att' : 'free'}" data-i="${i}"><title>${n.name}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
       <text class="fl" x="${p.x}" y="${p.y + 1}" font-size="${r * 1.3}">${n.icon}</text><text class="nm" x="${p.x}" y="${p.y + r + 12}">${n.name}</text></g>`; });
   sv.innerHTML = h;
-  sv.querySelectorAll('.node,.reg').forEach(g => g.onclick = () => clickNode(+g.dataset.i));
+  const mapTargets = sv.querySelectorAll('.node,.reg');
+  mapTargets.forEach(target => target.onclick = () => clickNode(Number(target.dataset.i)));
   const total = G.N.length - (scn.home ? 1 : 0), done = conq.size - (scn.home ? 1 : 0);
   $('hCamp').textContent = scn.icono + ' ' + scn.titulo; $('hProg').textContent = `${done} / ${total} conquistados`; $('hStars').textContent = '⭐ ' + stars();
-  $('aTit').textContent = eleccion ? 'Elige tu país' : 'Frente de batalla';
-  let side = '';
-  if (eleccion) side = '<p>Pulsa el país desde el que empieza tu ejército.</p>';
-  else if (done === total) side = '<p style="font-size:1.3rem">🏆 ¡Lo has conquistado todo!</p>';
-  else { side = '<p>Territorios que puedes atacar:</p>'; [...att].sort((a, b) => G.N[a].name.localeCompare(G.N[b].name)).forEach(i => side += `<button class="li" data-i="${i}">${G.N[i].icon} ${G.N[i].name}</button>`); }
-  $('aBody').innerHTML = side;
-  $('aBody').querySelectorAll('.li').forEach(b => b.onclick = () => clickNode(+b.dataset.i));
+  drawTerritoryList(eleccion, att, done === total, mapTargets);
 }
+function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
+  const panel = $('aBody');
+  $('aTit').textContent = choosingOrigin ? 'Elige tu país' : 'Territorios atacables';
+  panel.replaceChildren();
+  if (completed) {
+    const message = document.createElement('p');
+    message.textContent = '🏆 ¡Lo has conquistado todo!';
+    panel.appendChild(message);
+    return;
+  }
+
+  const choices = choosingOrigin ? G.N.map((_, i) => i) : [...attackable];
+  choices.sort((a, b) => G.N[a].name.localeCompare(G.N[b].name, 'es'));
+  const buttons = new Map();
+  for (const i of choices) {
+    const button = document.createElement('button');
+    button.className = 'li';
+    button.dataset.i = i;
+    button.textContent = G.N[i].icon + ' ' + G.N[i].name;
+    button.onclick = () => clickNode(i);
+    buttons.set(String(i), button);
+    panel.appendChild(button);
+  }
+
+  const highlight = (i, active) => {
+    buttons.get(i).classList.toggle('highlight', active);
+    for (const target of mapTargets) {
+      if (target.dataset.i === i) target.classList.toggle('highlight', active);
+    }
+  };
+
+  for (const [i, button] of buttons) {
+    button.addEventListener('pointerenter', () => highlight(i, true));
+    button.addEventListener('pointerleave', () => highlight(i, button.matches(':focus-visible')));
+    button.addEventListener('focus', () => highlight(i, true));
+    button.addEventListener('blur', () => highlight(i, button.matches(':hover')));
+  }
+  for (const target of mapTargets) {
+    const i = target.dataset.i;
+    if (!buttons.has(i)) continue;
+    target.addEventListener('pointerenter', () => highlight(i, true));
+    target.addEventListener('pointerleave', () => highlight(i, buttons.get(i).matches(':focus-visible')));
+  }
+}
+
 function clickNode(i) {
   if (conq.size === 0) { conq.add(i); saveNow(); draw(); beep([523, 659, 784]); return; }
   if (!atacables(G, conq).has(i)) return;
