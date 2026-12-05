@@ -49,6 +49,17 @@ let zoom = 1;
 $('zp').onclick = () => { zoom = Math.min(3, zoom + 0.4); $('svg').style.width = zoom * 100 + '%'; };
 $('zm').onclick = () => { zoom = Math.max(1, zoom - 0.4); $('svg').style.width = zoom * 100 + '%'; };
 const stars = () => (save[scn.id] || { stars: 0 }).stars;
+function isLandRoute(i, j) {
+  const a = G.N[i].id, b = G.N[j].id;
+  return (GEO[scn.id].borders || []).some(([x, y]) =>
+    (a === x && b === y) || (a === y && b === x));
+}
+
+function attackOrigins(i) {
+  return G.adj[i].filter(j => conq.has(j)).map(j =>
+    G.N[j].name + (isLandRoute(i, j) ? ' (tierra)' : ' (mar)')).join(', ');
+}
+
 function draw() {
   const [lo0, lo1] = scn.vista.lon, [la0, la1] = scn.vista.lat, K = 0.7, W = 1000;
   const H = W * ((la1 - la0) / ((lo1 - lo0) * K)); const px = (n) => ({ x: 30 + (n.lon - lo0) / (lo1 - lo0) * (W - 60), y: 30 + (la1 - n.lat) / (la1 - la0) * (H - 60) });
@@ -63,7 +74,7 @@ function draw() {
   G.N.forEach((n, i) => { const d = geo.regs[n.id]; if (!d) return; const st = conq.has(i) ? 'mine' : (att.has(i) || eleccion) ? 'att' : 'free';
     h += `<path class="reg ${st}" data-i="${i}" d="${d}"><title>${n.name}</title></path>`; });
   G.edges.forEach(([i, j]) => { const a = px(G.N[i]), b = px(G.N[j]); const hot = (conq.has(i) && att.has(j)) || (conq.has(j) && att.has(i));
-    const land = (geo.borders || []).some(([x, y]) => (G.N[i].id === x && G.N[j].id === y) || (G.N[i].id === y && G.N[j].id === x));
+    const land = isLandRoute(i, j);
     h += `<line class="edge${land ? ' land' : ''}${hot ? ' hot' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`; });
   G.N.forEach((n, i) => { const p = px(n), r = scn.r * 0.62; const mine = conq.has(i), a = att.has(i) || eleccion;
     h += `<g class="node ${mine ? 'mine' : a ? 'att' : 'free'}" data-i="${i}"><title>${n.name}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
@@ -93,7 +104,15 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
     const button = document.createElement('button');
     button.className = 'li';
     button.dataset.i = i;
-    button.textContent = G.N[i].icon + ' ' + G.N[i].name;
+    const label = document.createElement('span');
+    label.textContent = G.N[i].icon + ' ' + G.N[i].name;
+    if (!choosingOrigin) {
+      const route = document.createElement('small');
+      route.className = 'route-source';
+      route.textContent = 'Desde ' + attackOrigins(i);
+      label.appendChild(route);
+    }
+    button.appendChild(label);
     button.onclick = () => clickNode(i);
     buttons.set(String(i), button);
     panel.appendChild(button);
@@ -127,9 +146,68 @@ function clickNode(i) {
 }
 function saveNow(extraStars = 0) { save[scn.id] = { conq: [...conq], stars: stars() + extraStars }; persist(); }
 
+// ---------- álbum ----------
+$('albumButton').onclick = () => {
+  const cards = $('albumCards');
+  cards.replaceChildren();
+  $('album').showModal();
+
+  const territories = [...conq].filter(i => !scn.home || i !== 0)
+    .map(i => G.N[i]).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  if (!territories.length) {
+    cards.textContent = 'Tu primer territorio aparecerá aquí cuando lo controles.';
+    return;
+  }
+  for (const territory of territories) {
+    const card = document.createElement('article');
+    card.className = 'album-card';
+    const title = document.createElement('h3');
+    title.textContent = territory.icon + ' ' + territory.name;
+    card.appendChild(title);
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const map = document.createElementNS(svgNS, 'svg');
+    map.setAttribute('role', 'img');
+    const outline = GEO[scn.id].regs[territory.id];
+    map.setAttribute('aria-label', outline ? 'Silueta de ' + territory.name : 'Ubicación de ' + territory.name);
+    const shape = document.createElementNS(svgNS, outline ? 'path' : 'circle');
+    if (outline) shape.setAttribute('d', outline);
+    else {
+      map.setAttribute('viewBox', '0 0 40 40');
+      shape.setAttribute('cx', 20);
+      shape.setAttribute('cy', 20);
+      shape.setAttribute('r', 4);
+      map.setAttribute('aria-hidden', 'true');
+    }
+    map.appendChild(shape);
+    card.appendChild(map);
+
+    const fact = document.createElement('p');
+    if (territory.city) fact.textContent = territory.city + ' fue una ciudad destacada de esta región. Hoy, el juego la relaciona con ' + territory.mod + '.';
+    else if (territory.cap) fact.textContent = 'Capital: ' + territory.cap + '. Moneda: ' + territory.cur + '.';
+    card.appendChild(fact);
+    cards.appendChild(card);
+    if (outline) {
+      const {x, y, width, height} = shape.getBBox();
+      const pad = Math.max(width, height) * .1;
+      map.setAttribute('viewBox', [x - pad, y - pad, width + 2 * pad, height + 2 * pad].join(' '));
+    }
+  }
+};
+
 // ---------- combate ----------
 let B = null;
-function soldiers(el, n, total) { el.innerHTML = ''; for (let i = 0; i < total; i++) { const s = document.createElement('span'); s.textContent = '🪖'; if (i >= n) s.className = 'dead'; el.appendChild(s); } }
+function soldiers(el, n, total) {
+  el.replaceChildren();
+  el.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < total; i++) {
+    const token = document.createElement('span');
+    token.classList.toggle('dead', i >= n);
+    el.appendChild(token);
+  }
+  if (el.id === 'meS') $('meUnits').textContent = n + ' / ' + total + ' en pie';
+  if (el.id === 'enS') $('enUnits').textContent = n + ' / ' + total + ' en pie';
+}
 function battle(i) {
   const t = G.N[i];
   B = { i, t, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
@@ -144,7 +222,11 @@ function nextQ() {
   const o = $('opts'); o.innerHTML = ''; o.className = q.flags ? 'flags' : '';
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
 }
-function shoot(fromLeft, hit) {
+function shoot(fromLeft) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  const army = $(fromLeft ? 'meS' : 'enS');
+  army.classList.add('advance');
+  army.addEventListener('animationend', () => army.classList.remove('advance'), {once:true});
   return new Promise(res => {
     const ar = $('arena'), w = ar.clientWidth, ball = document.createElement('div'); ball.className = 'ball'; ar.appendChild(ball);
     const a = fromLeft ? 90 : w - 110, b = fromLeft ? w - 110 : 90;
@@ -156,8 +238,8 @@ async function answer(k) {
   if (B.busy) return; B.busy = true;
   const q = B.q, ok = k === q.ans, bs = $('opts').children;
   bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); [...bs].forEach(b => b.disabled = true);
-  if (ok) { beep([660, 880], .1); $('msg').textContent = '🎯 ¡Acierto! Disparas…'; await shoot(true); B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('shake'); beep([200, 120], .12, 'sawtooth'); }
-  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = '❌ Fallo. Respuesta: ' + q.opts[q.ans] + ' — ¡te disparan!'; await shoot(false); B.me--; soldiers($('meS'), B.me, HITS); }
+  if (ok) { beep([660, 880], .1); $('msg').textContent = '🎯 ¡Acierto! Disparas…'; await shoot(true); B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }
+  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = '❌ Fallo. Respuesta: ' + q.opts[q.ans] + ' — ¡te disparan!'; await shoot(false); B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }
   if (ok) await new Promise(r => setTimeout(r, 700));
   else { B.fails.push(q); await new Promise(r => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Continuar ▶'; b.style.marginLeft = '10px'; b.onclick = r; $('msg').appendChild(b); b.focus(); }); }
   if (B.en <= 0) return fin(true); if (B.me <= 0) return fin(false);
@@ -175,7 +257,8 @@ function fin(win) {
   if (win) {
     const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
-    e.innerHTML = `<div class="big">🏴</div><h2>¡${B.t.name} conquistado!</h2><p>Soldados que te quedan: ${'🪖'.repeat(st)} → +${st} ⭐${B.hinted ? ' (máx. 2 por usar la pista)' : ''}</p>${repaso()}${all ? '<h2>🏆 ¡Campaña completada!</h2>' : ''}<button class="btn" id="bk">Volver al mapa</button>`;
+    e.innerHTML = `<div class="big">🏴</div><h2>¡${B.t.name} conquistado!</h2><p>Soldados en pie: ${B.me} · +${st} ⭐${B.hinted ? ' (máx. 2 por usar la pista)' : ''}</p><div class="sold" id="survivors"></div>${repaso()}${all ? '<h2>🏆 ¡Campaña completada!</h2>' : ''}<button class="btn" id="bk">Volver al mapa</button>`;
+    soldiers($('survivors'), B.me, HITS);
   } else {
     beep([300, 220, 150], .2, 'sawtooth');
     e.innerHTML = `<div class="big">💀</div><h2>Tu ejército ha sido derrotado</h2><p>${B.t.name} resiste. ¡Repasa y vuelve a intentarlo!</p>${repaso()}<button class="btn" id="bk">Volver al mapa</button>`;

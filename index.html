@@ -51,10 +51,31 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 .arena{position:relative;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#6b8f4e,#4a6a35);border:3px solid #3a2f1d;border-radius:12px;padding:14px 20px;height:150px}
 .army{display:flex;flex-direction:column;align-items:center;gap:4px}
 .army .who{font-weight:bold;text-shadow:0 1px 3px #000}
-.sold{display:flex;gap:6px;font-size:2.2rem;transition:.4s}
-.sold span.dead{opacity:.15;filter:grayscale(1);transform:rotate(80deg)}
-.sold span.shake{animation:shk .4s}
-@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.sold{display:flex;gap:4px;justify-content:center}
+.sold span{width:clamp(34px,10vw,64px);height:clamp(43px,13vw,78px);background:center bottom/contain no-repeat url(assets/legionario-azul.webp);transition:opacity .25s,transform .25s}
+#enS span{background-image:url(assets/legionario-granate.webp)}
+.sold .dead{opacity:.13;filter:grayscale(1);transform:translateY(8px) rotate(12deg)}
+.sold.advance{animation:advance .4s}
+#enS{--advance:-9px}#meS{--advance:9px}
+.sold .impact{animation:impact .28s}
+@keyframes advance{50%{transform:translateX(var(--advance))}}
+@keyframes impact{40%{filter:brightness(2)}}
+.units{font-size:.85rem;text-shadow:0 1px 3px #000}
+.army{min-width:0;text-align:center}
+.arena{padding-inline:clamp(6px,3vw,20px)}
+@media(prefers-reduced-motion:reduce){.sold span{transition:none}.sold.advance,.sold .impact,.node.att circle{animation:none}}
+.route-source{display:block;font-size:.8rem;color:#ead3a5}
+.li span{min-width:0}
+#albumButton{margin-top:12px}
+#album{color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:12px;width:min(760px,94vw);max-height:85dvh}
+#album::backdrop{background:#0b0907cc}
+#album h2{color:var(--gold);margin-block:.25em .6em}
+.album-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#albumCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.album-card{background:#30271b;border:1px solid #5a4727;padding:12px;border-radius:8px}
+.album-card h3{margin:0}.album-card p{margin-bottom:0}
+.album-card svg{height:80px;margin-top:8px;background:#193648;border-radius:5px}
+.album-card path,.album-card circle{fill:#8cc9a0}
 .ball{position:absolute;top:60%;width:18px;height:18px;border-radius:50%;background:radial-gradient(#ffdc8a,#c0392b);box-shadow:0 0 10px #ff9a3c;z-index:2}
 #qbox{background:var(--card);border:2px solid #3a2f1d;border-radius:12px;margin-top:12px;padding:16px;text-align:center}
 #qtxt{font-size:1.3rem;margin:.2em 0 .8em}
@@ -81,13 +102,17 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 <p style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.</p></section>
 
 <section id="game"><div id="mapwrap"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><svg id="svg"></svg></div>
-<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div></aside></section>
+<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div><button class="btn" id="albumButton">Álbum de conquista</button></aside></section>
 
+<dialog id="album" aria-labelledby="albumTitle">
+<form method="dialog" class="album-head"><h2 id="albumTitle">Álbum de conquista</h2><button class="btn">Cerrar</button></form>
+<div id="albumCards"></div>
+</dialog>
 <div id="battle"><div class="bwrap">
  <div class="arena" id="arena">
-  <div class="army"><div class="who" id="meN"></div><div class="sold" id="meS"></div></div>
+  <div class="army"><div class="who" id="meN"></div><div class="sold" id="meS"></div><div class="units" id="meUnits"></div></div>
   <div style="font-size:2rem">⚔️</div>
-  <div class="army"><div class="who" id="enN"></div><div class="sold" id="enS"></div></div>
+  <div class="army"><div class="who" id="enN"></div><div class="sold" id="enS"></div><div class="units" id="enUnits"></div></div>
  </div>
  <div id="qbox"><div id="qbig"></div><div id="qtxt"></div><div id="opts"></div><div id="msg"></div><div id="tools"><button class="btn" id="hint">💡 Pista (quita 2 opciones; premio máx. 2 ⭐)</button></div></div>
  <div id="end"></div>
