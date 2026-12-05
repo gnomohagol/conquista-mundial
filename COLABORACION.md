@@ -22,6 +22,7 @@ Es una beta: la idea es ver qué se puede mejorar después.
 |---|---|
 | `index.html` | Página, estilos y contenedores (menú, mapa SVG, pantalla de combate). |
 | `js/data.js` | **Todos los datos**: países, imperios, preguntas. Aquí es donde más se puede aportar. |
+| `js/geo.js` | **Generado** (no editar): contornos de países para el mapa. Se regenera con `python3 -I tools/gen_geo.py` desde `tools/countries-50m.json` (Natural Earth vía world-atlas, dominio público). Las vistas de `tools/gen_geo.py` deben coincidir con `vista` de `data.js`. |
 | `js/logic.js` | Lógica pura: grafo de fronteras (`grafo`), vecinos atacables, generación de preguntas (`preguntas`, `mazo`). |
 | `js/ui.js` | Menú, dibujo del mapa, combate, sonido (WebAudio), guardado. |
 | `tests/test.js` | `node tests/test.js`: comprueba grafo conexo, ≥5 preguntas por territorio, 4 opciones distintas y con correcta. |
@@ -50,7 +51,7 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 
 ## Ideas / pendiente (a debatir con Álvaro)
 - Más continentes (África, Asia, América, Oceanía) y más imperios (Otomano, Mongol, Persa, Napoleónico…).
-- Mapa de verdad (siluetas de países) en vez de nodos con banderas; ahora los nodos del centro de Europa se amontonan (hay zoom).
+- Mapa mejorable: ya hay siluetas reales, pero los países pequeños (Malta, Andorra, Gibraltar, Luxemburgo) son casi invisibles y las etiquetas del centro de Europa se solapan (hay zoom). Gibraltar no tiene silueta (solo nodo). Kosovo se pinta como fondo gris.
 - Estilo Risk completo: ejércitos con tamaño, refuerzos, varios jugadores / IA enemiga, dados.
 - Más tipos de pregunta: monumentos, personajes, comida, himno, cuántos habitantes, qué mar baña…; dificultad por niveles.
 - Banderas dibujadas (SVG) por si en Windows no se ven los emojis de bandera (Windows no los pinta; Linux, Android y Chromebook sí).
@@ -89,3 +90,4 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 ## Registro
 - 2026-12-05 · Claude · Beta 1: 4 campañas (Europa 41 países, Romano 9, Británico 9, Español 9), mapa tipo Risk, combate a 3 aciertos, sonido, guardado.
 - 2026-12-05 · ChatGPT · Revisión de Beta 1, ideas priorizadas para Beta 2, verificación de Bulgaria e Irlanda y fecha fija en preguntas de moneda histórica.
+- 2026-12-05 · Claude · Mapas con siluetas reales (`js/geo.js`, `tools/gen_geo.py`); los territorios se pintan en verde (tuyos), rojo (atacables) y gris; los imperios agrupan países actuales (p. ej. Hispania = España + Portugal).

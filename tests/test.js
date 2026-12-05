@@ -1,6 +1,6 @@
 // node tests/test.js  -> comprueba datos, grafo y preguntas de todas las campañas
 const fs = require('fs'), path = require('path');
-const src = ['data.js', 'logic.js'].map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8').replace(/if \(typeof module[^\n]*\n?/g, '')).join('\n');
+const src = ["data.js", "logic.js"].map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8').replace(/if \(typeof module[^\n]*\n?/g, '')).join('\n');
 const { DATA, grafo, atacables, preguntas } = new Function(src + '\nreturn {DATA,grafo,atacables,preguntas};')();
 let errores = 0; const err = (m) => { errores++; console.log('ERROR', m); };
 for (const scn of Object.values(DATA)) {

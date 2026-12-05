@@ -58,13 +58,17 @@ function draw() {
   // rejilla suave
   for (let lo = Math.ceil(lo0 / 10) * 10; lo < lo1; lo += 10) { const x = px({ lon: lo, lat: 0 }).x; h += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#ffffff10"/>`; }
   for (let la = Math.ceil(la0 / 10) * 10; la < la1; la += 10) { const y = px({ lon: 0, lat: la }).y; h += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#ffffff10"/>`; }
+  const geo = GEO[scn.id];
+  h += `<path class="land" d="${geo.land}"/>`;
+  G.N.forEach((n, i) => { const d = geo.regs[n.id]; if (!d) return; const st = conq.has(i) ? 'mine' : (att.has(i) || eleccion) ? 'att' : 'free';
+    h += `<path class="reg ${st}" data-i="${i}" d="${d}"><title>${n.name}</title></path>`; });
   G.edges.forEach(([i, j]) => { const a = px(G.N[i]), b = px(G.N[j]); const hot = (conq.has(i) && att.has(j)) || (conq.has(j) && att.has(i));
     h += `<line class="edge${hot ? ' hot' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`; });
-  G.N.forEach((n, i) => { const p = px(n), r = scn.r; const mine = conq.has(i), a = att.has(i) || eleccion;
+  G.N.forEach((n, i) => { const p = px(n), r = scn.r * 0.62; const mine = conq.has(i), a = att.has(i) || eleccion;
     h += `<g class="node ${mine ? 'mine' : a ? 'att' : 'free'}" data-i="${i}"><title>${n.name}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
       <text class="fl" x="${p.x}" y="${p.y + 1}" font-size="${r * 1.3}">${n.icon}</text><text class="nm" x="${p.x}" y="${p.y + r + 12}">${n.name}</text></g>`; });
   sv.innerHTML = h;
-  sv.querySelectorAll('.node').forEach(g => g.onclick = () => clickNode(+g.dataset.i));
+  sv.querySelectorAll('.node,.reg').forEach(g => g.onclick = () => clickNode(+g.dataset.i));
   const total = G.N.length - (scn.home ? 1 : 0), done = conq.size - (scn.home ? 1 : 0);
   $('hCamp').textContent = scn.icono + ' ' + scn.titulo; $('hProg').textContent = `${done} / ${total} conquistados`; $('hStars').textContent = '⭐ ' + stars();
   $('aTit').textContent = eleccion ? 'Elige tu país' : 'Frente de batalla';
