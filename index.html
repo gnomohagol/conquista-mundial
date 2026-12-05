@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conquista Mundial (beta)</title>
+<style>
+:root{--bg:#14110d;--card:#241e16;--ink:#f1e8d4;--gold:#e0b04a;--ok:#4caf6a;--bad:#d9534f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;background:#0d0b08;border-bottom:2px solid #3a2f1d;flex-wrap:wrap}
+header h1{font-size:1.2rem;margin:0;color:var(--gold);flex:1}
+.pill{background:var(--card);border:1px solid #3a2f1d;border-radius:20px;padding:4px 12px;font-size:.9rem}
+.btn{background:#3a2f1d;border:1px solid var(--gold);border-radius:8px;padding:6px 14px}
+.btn:hover{background:#51421f}
+#menu{max-width:980px;margin:20px auto;padding:0 14px}
+#menu .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.camp{background:var(--card);border:2px solid #3a2f1d;border-radius:12px;padding:16px;text-align:center}
+.camp:hover{border-color:var(--gold)}
+.camp .ic{font-size:3rem}.camp h3{margin:.3em 0}.camp p{font-size:.9rem;opacity:.85;min-height:2.6em}
+.bar{height:8px;background:#0d0b08;border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--gold)}
+#game{display:none;grid-template-columns:1fr 280px;gap:10px;padding:10px}
+@media(max-width:800px){#game{grid-template-columns:1fr}}
+#mapwrap{position:relative;max-height:82vh;overflow:auto;background:radial-gradient(#2c4d63,#173040);border:3px solid #5a4727;border-radius:10px;overflow:hidden}
+svg{width:100%;height:auto;display:block}
+#zoom{position:sticky;top:6px;float:right;margin:6px;z-index:3;display:flex;gap:4px}#zoom button{width:34px;height:34px;font-size:1.2rem;background:#0d0b08cc;border:1px solid var(--gold);border-radius:8px}
+.edge{stroke:#ffffff33;stroke-width:1.5;stroke-dasharray:4 4}
+.edge.hot{stroke:#e0b04a99;stroke-dasharray:none;stroke-width:2}
+.node circle{stroke-width:3;cursor:default}
+.node.mine circle{fill:#2e7d4a;stroke:#a6e9bb}
+.node.free circle{fill:#5b6770;stroke:#2a3238}
+.node.att circle{fill:#9a2f2f;stroke:#ffd27a;cursor:pointer;animation:pulse 1.2s infinite}
+.node.att{cursor:pointer}
+.node text.fl{text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node text.nm{text-anchor:middle;fill:#fff;font-size:11px;paint-order:stroke;stroke:#000;stroke-width:3px;pointer-events:none}
+@keyframes pulse{50%{stroke-width:6}}
+aside{background:var(--card);border:1px solid #3a2f1d;border-radius:10px;padding:12px;max-height:80vh;overflow:auto}
+aside h3{margin:.2em 0 .5em;color:var(--gold)}
+.li{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:#3a1d1d;border:1px solid #7a3b3b;border-radius:8px;padding:6px 10px;margin:4px 0}
+.li:hover{background:#5a2a2a}
+#battle{display:none;position:fixed;inset:0;background:#0b0907f2;z-index:10;overflow:auto}
+.bwrap{max-width:820px;margin:0 auto;padding:14px}
+.arena{position:relative;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#6b8f4e,#4a6a35);border:3px solid #3a2f1d;border-radius:12px;padding:14px 20px;height:150px}
+.army{display:flex;flex-direction:column;align-items:center;gap:4px}
+.army .who{font-weight:bold;text-shadow:0 1px 3px #000}
+.sold{display:flex;gap:6px;font-size:2.2rem;transition:.4s}
+.sold span.dead{opacity:.15;filter:grayscale(1);transform:rotate(80deg)}
+.sold span.shake{animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ball{position:absolute;top:60%;width:18px;height:18px;border-radius:50%;background:radial-gradient(#ffdc8a,#c0392b);box-shadow:0 0 10px #ff9a3c;z-index:2}
+#qbox{background:var(--card);border:2px solid #3a2f1d;border-radius:12px;margin-top:12px;padding:16px;text-align:center}
+#qtxt{font-size:1.3rem;margin:.2em 0 .8em}
+#qbig{font-size:5rem;line-height:1.1}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){#opts{grid-template-columns:1fr}}
+#opts button{background:#3a2f1d;border:2px solid #5a4727;border-radius:10px;padding:14px 10px;font-size:1.1rem}
+#opts.flags button{font-size:3.4rem;padding:6px}
+#opts button:hover:not(:disabled){border-color:var(--gold);background:#51421f}
+#opts button.ok{background:#245c36;border-color:var(--ok)}
+#opts button.no{background:#6a2422;border-color:var(--bad)}
+#msg{min-height:1.6em;margin-top:10px;font-size:1.1rem}
+#end{display:none;text-align:center;padding:24px}
+#end .big{font-size:4rem}
+</style></head><body>
+<header><h1>⚔️ Conquista Mundial <small>beta</small></h1>
+<span class="pill" id="hCamp"></span><span class="pill" id="hProg"></span><span class="pill" id="hStars"></span>
+<button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu">☰ Menú</button></header>
+
+<section id="menu"><h2>Elige tu campaña</h2><div class="grid" id="camps"></div>
+<p style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.</p></section>
+
+<section id="game"><div id="mapwrap"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><svg id="svg"></svg></div>
+<aside><h3 id="aTit"></h3><div id="aBody"></div></aside></section>
+
+<div id="battle"><div class="bwrap">
+ <div class="arena" id="arena">
+  <div class="army"><div class="who" id="meN"></div><div class="sold" id="meS"></div></div>
+  <div style="font-size:2rem">⚔️</div>
+  <div class="army"><div class="who" id="enN"></div><div class="sold" id="enS"></div></div>
+ </div>
+ <div id="qbox"><div id="qbig"></div><div id="qtxt"></div><div id="opts"></div><div id="msg"></div></div>
+ <div id="end"></div>
+</div></div>
+<script src="js/data.js"></script><script src="js/logic.js"></script><script src="js/ui.js"></script>
+</body></html>

@@ -1,0 +1,23 @@
+// node tests/test.js  -> comprueba datos, grafo y preguntas de todas las campañas
+const fs = require('fs'), path = require('path');
+const src = ['data.js', 'logic.js'].map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8').replace(/if \(typeof module[^\n]*\n?/g, '')).join('\n');
+const { DATA, grafo, atacables, preguntas } = new Function(src + '\nreturn {DATA,grafo,atacables,preguntas};')();
+let errores = 0; const err = (m) => { errores++; console.log('ERROR', m); };
+for (const scn of Object.values(DATA)) {
+  const g = grafo(scn);
+  // conexo
+  const seen = new Set([0]), st = [0]; while (st.length) for (const j of g.adj[st.pop()]) if (!seen.has(j)) { seen.add(j); st.push(j); }
+  if (seen.size !== g.N.length) err(scn.id + ' grafo no conexo');
+  const ini = scn.home ? 0 : 0; if (!atacables(g, new Set([ini])).size) err(scn.id + ' sin atacables');
+  let min = 99, tot = 0;
+  for (const t of scn.territorios) {
+    const qs = preguntas(scn, t); min = Math.min(min, qs.length); tot += qs.length;
+    if (qs.length < 5) err(`${scn.id}/${t.name} solo ${qs.length} preguntas`);
+    for (const q of qs) {
+      if (new Set(q.opts).size !== 4) err(`${scn.id}/${t.name} opciones repetidas: ${q.t}`);
+      if (q.opts[q.ans] == null) err(`${scn.id}/${t.name} sin correcta: ${q.t}`);
+    }
+  }
+  console.log(`${scn.id}: ${scn.territorios.length} territorios, ${g.edges.length} fronteras, mín ${min} preguntas, total ${tot}`);
+}
+console.log(errores ? errores + ' errores' : 'TODO OK'); process.exit(errores ? 1 : 0);
