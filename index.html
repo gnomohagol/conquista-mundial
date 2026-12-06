@@ -106,19 +106,26 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 #msg{min-height:1.6em;margin-top:10px;font-size:1.1rem}
 #end{display:none;text-align:center;padding:24px}
 #end .big{font-size:4rem}
+#langScreen{position:fixed;inset:0;z-index:30;background:#0b0907f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#langScreen[hidden]{display:none}
+#langScreen h2{color:var(--gold);margin:0}
+#langScreen .row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+#langScreen button{font-size:1.4rem;padding:18px 34px;min-width:220px}
 </style></head><body>
-<header><h1>⚔️ Conquista Mundial <small>beta</small></h1>
+<div id="langScreen" role="dialog" aria-label="Idioma / Language"><h2>⚔️ Elige idioma · Choose language</h2>
+<div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>
+<header><h1>⚔️ <span data-t="title">Conquista Mundial</span> <small>beta</small></h1>
 <span class="pill" id="hCamp"></span><span class="pill" id="hProg"></span><span class="pill" id="hStars"></span>
-<button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu">☰ Menú</button></header>
+<button class="btn" id="bLang" aria-label="Idioma / Language">🌐</button><button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu" data-t="menu">☰ Menú</button></header>
 
-<section id="menu"><h2>Elige tu campaña</h2><div class="grid" id="camps"></div>
-<p style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.</p></section>
+<section id="menu"><h2 data-t="pick">Elige tu campaña</h2><div class="grid" id="camps"></div>
+<p data-t="how" style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.</p></section>
 
 <section id="game"><div id="mapwrap"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><svg id="svg"></svg></div>
-<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div><button class="btn" id="albumButton">Álbum de conquista</button></aside></section>
+<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div><button class="btn" id="albumButton" data-t="album">Álbum de conquista</button></aside></section>
 
 <dialog id="album" aria-labelledby="albumTitle">
-<form method="dialog" class="album-head"><h2 id="albumTitle">Álbum de conquista</h2><button class="btn">Cerrar</button></form>
+<form method="dialog" class="album-head"><h2 id="albumTitle" data-t="album">Álbum de conquista</h2><button class="btn" data-t="close">Cerrar</button></form>
 <div id="albumCards"></div>
 </dialog>
 <div id="battle"><div class="bwrap">
@@ -127,8 +134,8 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
   <div class="fighter me" id="meF"><img id="meImg" alt="Tu legionario"></div><div class="fighter en" id="enF"><img id="enImg" alt="Legionario enemigo"></div>
   <div class="army en"><div class="who" id="enN"></div><div class="sold" id="enS"></div><div class="units" id="enUnits"></div></div>
  </div>
- <div id="qbox"><div id="qbig"></div><div id="qtxt"></div><div id="opts"></div><div id="msg"></div><div id="tools"><button class="btn" id="hint">💡 Pista (quita 2 opciones; premio máx. 2 ⭐)</button></div></div>
+ <div id="qbox"><div id="qbig"></div><div id="qtxt"></div><div id="opts"></div><div id="msg"></div><div id="tools"><button class="btn" id="hint" data-t="hint">💡 Pista (quita 2 opciones; premio máx. 2 ⭐)</button></div></div>
  <div id="end"></div>
 </div></div>
-<script src="js/data.js"></script><script src="js/geo.js"></script><script src="js/logic.js"></script><script src="js/ui.js"></script>
+<script src="js/data.js"></script><script src="js/geo.js"></script><script src="js/en.js"></script><script src="js/logic.js"></script><script src="js/i18n.js"></script><script src="js/ui.js"></script>
 </body></html>

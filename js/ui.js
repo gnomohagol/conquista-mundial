@@ -28,10 +28,10 @@ function showMenu() {
     const s = save[c.id], n = s ? s.conq.length - (c.home ? 1 : 0) : 0, tot = c.territorios.length;
     const d = document.createElement('div'); d.className = 'camp'; d.style.borderTopColor = c.color;
     d.innerHTML = `<div class="ic">${c.icono}</div><h3>${c.titulo}</h3><p>${c.desc}</p>
-      <div class="bar"><i style="width:${100 * n / tot}%"></i></div><small>${n} / ${tot} conquistados${s ? ' · ⭐ ' + s.stars : ''}</small><br><br>
-      <button class="btn">${s ? 'Continuar' : 'Empezar'}</button> ${s ? '<button class="btn" data-r="1">Reiniciar</button>' : ''}`;
+      <div class="bar"><i style="width:${100 * n / tot}%"></i></div><small>${T('conquered', { n, total: tot })}${s ? ' · ⭐ ' + s.stars : ''}</small><br><br>
+      <button class="btn">${T(s ? 'cont' : 'start')}</button> ${s ? `<button class="btn" data-r="1">${T('reset')}</button>` : ''}`;
     d.querySelector('.btn').onclick = () => start(c);
-    const r = d.querySelector('[data-r]'); if (r) r.onclick = () => { if (confirm('¿Borrar el progreso de esta campaña?')) { delete save[c.id]; persist(); showMenu(); } };
+    const r = d.querySelector('[data-r]'); if (r) r.onclick = () => { if (confirm(T('confirmReset'))) { delete save[c.id]; persist(); showMenu(); } };
     $('camps').appendChild(d);
   }
 }
@@ -57,7 +57,7 @@ function isLandRoute(i, j) {
 
 function attackOrigins(i) {
   return G.adj[i].filter(j => conq.has(j)).map(j =>
-    G.N[j].name + (isLandRoute(i, j) ? ' (tierra)' : ' (mar)')).join(', ');
+    G.N[j].name + (isLandRoute(i, j) ? T('land') : T('sea'))).join(', ');
 }
 
 function draw() {
@@ -83,22 +83,22 @@ function draw() {
   const mapTargets = sv.querySelectorAll('.node,.reg');
   mapTargets.forEach(target => target.onclick = () => clickNode(Number(target.dataset.i)));
   const total = G.N.length - (scn.home ? 1 : 0), done = conq.size - (scn.home ? 1 : 0);
-  $('hCamp').textContent = scn.icono + ' ' + scn.titulo; $('hProg').textContent = `${done} / ${total} conquistados`; $('hStars').textContent = '⭐ ' + stars();
+  $('hCamp').textContent = scn.icono + ' ' + scn.titulo; $('hProg').textContent = T('conquered', { n: done, total }); $('hStars').textContent = '⭐ ' + stars();
   drawTerritoryList(eleccion, att, done === total, mapTargets);
 }
 function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
   const panel = $('aBody');
-  $('aTit').textContent = choosingOrigin ? 'Elige tu país' : 'Territorios atacables';
+  $('aTit').textContent = T(choosingOrigin ? 'chooseCountry' : 'targets');
   panel.replaceChildren();
   if (completed) {
     const message = document.createElement('p');
-    message.textContent = '🏆 ¡Lo has conquistado todo!';
+    message.textContent = T('allDone');
     panel.appendChild(message);
     return;
   }
 
   const choices = choosingOrigin ? G.N.map((_, i) => i) : [...attackable];
-  choices.sort((a, b) => G.N[a].name.localeCompare(G.N[b].name, 'es'));
+  choices.sort((a, b) => G.N[a].name.localeCompare(G.N[b].name, LANG));
   const buttons = new Map();
   for (const i of choices) {
     const button = document.createElement('button');
@@ -109,7 +109,7 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
     if (!choosingOrigin) {
       const route = document.createElement('small');
       route.className = 'route-source';
-      route.textContent = 'Desde ' + attackOrigins(i);
+      route.textContent = T('from') + attackOrigins(i);
       label.appendChild(route);
     }
     button.appendChild(label);
@@ -153,9 +153,9 @@ $('albumButton').onclick = () => {
   $('album').showModal();
 
   const territories = [...conq].filter(i => !scn.home || i !== 0)
-    .map(i => G.N[i]).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    .map(i => G.N[i]).sort((a, b) => a.name.localeCompare(b.name, LANG));
   if (!territories.length) {
-    cards.textContent = 'Tu primer territorio aparecerá aquí cuando lo controles.';
+    cards.textContent = T('albumEmpty');
     return;
   }
   for (const territory of territories) {
@@ -169,7 +169,7 @@ $('albumButton').onclick = () => {
     const map = document.createElementNS(svgNS, 'svg');
     map.setAttribute('role', 'img');
     const outline = GEO[scn.id].regs[territory.id];
-    map.setAttribute('aria-label', outline ? 'Silueta de ' + territory.name : 'Ubicación de ' + territory.name);
+    map.setAttribute('aria-label', T(outline ? 'outline' : 'location') + territory.name);
     const shape = document.createElementNS(svgNS, outline ? 'path' : 'circle');
     if (outline) shape.setAttribute('d', outline);
     else {
@@ -183,8 +183,8 @@ $('albumButton').onclick = () => {
     card.appendChild(map);
 
     const fact = document.createElement('p');
-    if (territory.city) fact.textContent = territory.city + ' fue una ciudad destacada de esta región. Hoy, el juego la relaciona con ' + territory.mod + '.';
-    else if (territory.cap) fact.textContent = 'Capital: ' + territory.cap + '. Moneda: ' + territory.cur + '.';
+    if (territory.city) fact.textContent = T('cityFact', territory);
+    else if (territory.cap) fact.textContent = T('capFact', territory);
     card.appendChild(fact);
     cards.appendChild(card);
     if (outline) {
@@ -205,21 +205,21 @@ function soldiers(el, n, total) {
     token.classList.toggle('dead', i >= n);
     el.appendChild(token);
   }
-  if (el.id === 'meS') $('meUnits').textContent = n + ' / ' + total + ' en pie';
-  if (el.id === 'enS') $('enUnits').textContent = n + ' / ' + total + ' en pie';
+  if (el.id === 'meS') $('meUnits').textContent = T('standing', { n, total });
+  if (el.id === 'enS') $('enUnits').textContent = T('standing', { n, total });
 }
 function battle(i) {
   const t = G.N[i];
   B = { i, t, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
-  $('meN').textContent = 'Tu ejército'; $('enN').textContent = t.icon + ' ' + t.name;
+  $('meN').textContent = T('yourArmy'); $('enN').textContent = t.icon + ' ' + t.name;
   soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
   for (const side of ['me', 'en']) { $(side + 'F').classList.remove('fallen', 'hurt'); setFrame(side, 0); }
   nextQ();
 }
 function nextQ() {
   const q = B.q = B.deck[B.n % B.deck.length]; B.n++; B.busy = false; $('hint').style.display = B.hinted ? 'none' : 'inline-block';
-  $('qbig').textContent = q.big || ''; $('qtxt').textContent = q.t; $('msg').textContent = 'Acierta para disparar. ¡Cuidado con el contraataque!';
+  $('qbig').textContent = q.big || ''; $('qtxt').textContent = q.t; $('msg').textContent = T('aim');
   const o = $('opts'); o.innerHTML = ''; o.className = q.flags ? 'flags' : '';
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
 }
@@ -262,10 +262,10 @@ async function answer(k) {
   if (B.busy) return; B.busy = true;
   const q = B.q, ok = k === q.ans, bs = $('opts').children;
   bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); [...bs].forEach(b => b.disabled = true);
-  if (ok) { beep([660, 880], .1); $('msg').textContent = '🎯 ¡Acierto! Disparas…'; await attack('me', 'en', () => { B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); if (B.en <= 0) $('enF').classList.add('fallen'); }
-  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = '❌ Fallo. Respuesta: ' + q.opts[q.ans] + ' — ¡te disparan!'; await attack('en', 'me', () => { B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }); if (B.me <= 0) $('meF').classList.add('fallen'); }
+  if (ok) { beep([660, 880], .1); $('msg').textContent = T('hit'); await attack('me', 'en', () => { B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); if (B.en <= 0) $('enF').classList.add('fallen'); }
+  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = T('miss', { a: q.opts[q.ans] }); await attack('en', 'me', () => { B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }); if (B.me <= 0) $('meF').classList.add('fallen'); }
   if (ok) await new Promise(r => setTimeout(r, 500));
-  else { B.fails.push(q); await new Promise(r => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Continuar ▶'; b.style.marginLeft = '10px'; b.onclick = r; $('msg').appendChild(b); b.focus(); }); }
+  else { B.fails.push(q); await new Promise(r => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = T('next'); b.style.marginLeft = '10px'; b.onclick = r; $('msg').appendChild(b); b.focus(); }); }
   if (B.en <= 0) return fin(true); if (B.me <= 0) return fin(false);
   nextQ();
 }
@@ -273,19 +273,19 @@ $('hint').onclick = () => {
   if (!B || B.busy || B.hinted) return; B.hinted = true; $('hint').style.display = 'none';
   const bs = [...$('opts').children]; const wrong = bs.map((_, k) => k).filter(k => k !== B.q.ans);
   shuffle(wrong).slice(0, 2).forEach(k => { bs[k].classList.add('gone'); bs[k].disabled = true; });
-  $('msg').textContent = '💡 Pista usada: dos opciones descartadas.';
+  $('msg').textContent = T('hintUsed');
 };
-function repaso() { return B.fails.length ? `<div class="rev"><b>📖 Para repasar:</b><ul>${B.fails.map(q => `<li>${q.t.replace(/</g, '&lt;')} → <b>${q.opts[q.ans]}</b></li>`).join('')}</ul></div>` : ''; }
+function repaso() { return B.fails.length ? `<div class="rev"><b>${T('review')}</b><ul>${B.fails.map(q => `<li>${q.t.replace(/</g, '&lt;')} → <b>${q.opts[q.ans]}</b></li>`).join('')}</ul></div>` : ''; }
 function fin(win) {
   $('qbox').style.display = 'none'; const e = $('end'); e.style.display = 'block';
   if (win) {
     const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
-    e.innerHTML = `<div class="big">🏴</div><h2>¡${B.t.name} conquistado!</h2><p>Soldados en pie: ${B.me} · +${st} ⭐${B.hinted ? ' (máx. 2 por usar la pista)' : ''}</p><div class="sold" id="survivors"></div>${repaso()}${all ? '<h2>🏆 ¡Campaña completada!</h2>' : ''}<button class="btn" id="bk">Volver al mapa</button>`;
+    e.innerHTML = `<div class="big">🏴</div><h2>${T('won', B.t)}</h2><p>${T('survivors', { n: B.me, st })}${B.hinted ? T('hintCap') : ''}</p><div class="sold" id="survivors"></div>${repaso()}${all ? `<h2>${T('campaignDone')}</h2>` : ''}<button class="btn" id="bk">${T('back')}</button>`;
     soldiers($('survivors'), B.me, HITS);
   } else {
     beep([300, 220, 150], .2, 'sawtooth');
-    e.innerHTML = `<div class="big">💀</div><h2>Tu ejército ha sido derrotado</h2><p>${B.t.name} resiste. ¡Repasa y vuelve a intentarlo!</p>${repaso()}<button class="btn" id="bk">Volver al mapa</button>`;
+    e.innerHTML = `<div class="big">💀</div><h2>${T('lost')}</h2><p>${T('resists', B.t)}</p>${repaso()}<button class="btn" id="bk">${T('back')}</button>`;
   }
   $('bk').onclick = () => { $('battle').style.display = 'none'; draw(); };
 }

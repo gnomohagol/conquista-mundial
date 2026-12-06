@@ -1,7 +1,7 @@
 // node tests/test.js  -> comprueba datos, grafo y preguntas de todas las campañas
 const fs = require('fs'), path = require('path');
-const src = ["data.js", "logic.js"].map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8').replace(/if \(typeof module[^\n]*\n?/g, '')).join('\n');
-const { DATA, grafo, atacables, preguntas } = new Function(src + '\nreturn {DATA,grafo,atacables,preguntas};')();
+const src = ["data.js", "en.js", "logic.js"].map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8').replace(/if \(typeof module[^\n]*\n?/g, '')).join('\n');
+const { DATA, grafo, atacables, preguntas, traducirDatos } = new Function(src + '\nreturn {DATA,grafo,atacables,preguntas,traducirDatos};')();
 let errores = 0; const err = (m) => { errores++; console.log('ERROR', m); };
 for (const scn of Object.values(DATA)) {
   const g = grafo(scn);
@@ -20,4 +20,13 @@ for (const scn of Object.values(DATA)) {
   }
   console.log(`${scn.id}: ${scn.territorios.length} territorios, ${g.edges.length} fronteras, mín ${min} preguntas, total ${tot}`);
 }
+// versión en inglés: nada sin traducir y preguntas válidas
+const missing = new Set(), EN = traducirDatos(DATA, missing);
+missing.forEach(m => err('sin traducir: ' + m));
+for (const scn of Object.values(EN)) for (const t of scn.territorios) {
+  const qs = preguntas(scn, t), es = preguntas(DATA[scn.id], DATA[scn.id].territorios.find(x => x.id === t.id));
+  if (qs.length !== es.length) err(`en ${scn.id}/${t.name}: ${qs.length} preguntas frente a ${es.length} en español`);
+  for (const q of qs) if (new Set(q.opts).size !== 4) err(`en ${scn.id}/${t.name} opciones repetidas: ${q.t}`);
+}
+console.log('inglés comprobado');
 console.log(errores ? errores + ' errores' : 'TODO OK'); process.exit(errores ? 1 : 0);
