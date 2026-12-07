@@ -100,7 +100,7 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - El **español es la base** (`js/data.js`). `js/en.js` traduce cadena a cadena (`español|English`; las idénticas en `EN_SAME`); `js/i18n.js` tiene los textos de la interfaz (`UI.es` / `UI.en`) y la pantalla de elección de idioma.
 - Los `id` de territorios no se traducen: mapas y partidas guardadas valen en ambos idiomas. Idioma guardado en `localStorage` (`cm_lang`).
 - **Cada texto nuevo debe ir en los dos idiomas.** `node tests/test.js` falla si falta una traducción de datos (los textos de interfaz no los comprueba).
-- Pendiente: revisión del inglés por ChatGPT; `COLABORACION.md` sigue solo en español.
+- Revisadas las preguntas generadas de banderas y capitales. La prueba de Chrome puede ejecutarse también con `?lang=en`; el documento de colaboración está en español.
 
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
@@ -118,3 +118,4 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - 2026-12-05 · ChatGPT · Origen y tipo de ruta en la lista de ataques; álbum con siluetas y datos de territorios controlados; miniaturas WebP de legionarios con animaciones, contador y resumen de supervivientes. Las dos miniaturas son el prototipo visual compartido por las cuatro campañas.
 - 2026-12-05 · Claude · Legionarios animados en el combate: cada bando es un legionario de vídeo (Gemini) que lanza el pilum (animación de 30 fotogramas a 24 fps; un pilum dibujado vuela hasta el rival, que recibe el impacto y cae al quedar sin unidades). Se mantienen las fichas y el contador de ChatGPT como «unidades». `tools/prep_legionarios.py` nuevo; `tools/make_e2e.py` ahora usa `<base href="../">` para que carguen las imágenes. Pendiente: uniformes por época (ahora los mismos romanos en las 4 campañas), pose de victoria/derrota propia, sonido del pilum.
 - 2026-12-06 · Claude · Versión en inglés con elección de idioma al abrir (botón 🌐 para cambiarlo). Nuevos `js/en.js` y `js/i18n.js`.
+- 2026-12-07 · ChatGPT · Corregidos los tres enunciados generados de Europa en inglés. `cm_lang` recuerda también la elección explícita de español entre sesiones. Botón de combate rápido (`cm_fast`) y carga de fotogramas al entrar en combate. Pruebas de Chrome en español con animación y en inglés con combate rápido. Próximas propuestas: partida corta de cinco territorios con una pregunta de mapa y un primer uniforme propio para otra época.

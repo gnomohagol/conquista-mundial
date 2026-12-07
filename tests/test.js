@@ -28,5 +28,10 @@ for (const scn of Object.values(EN)) for (const t of scn.territorios) {
   if (qs.length !== es.length) err(`en ${scn.id}/${t.name}: ${qs.length} preguntas frente a ${es.length} en español`);
   for (const q of qs) if (new Set(q.opts).size !== 4) err(`en ${scn.id}/${t.name} opciones repetidas: ${q.t}`);
 }
+const portugal = EN.europa.territorios.find(t => t.id === 'PT');
+const prompts = preguntas(EN.europa, portugal).map(q => q.t);
+for (const prompt of ['Which is the flag of Portugal?', 'Which country does this flag belong to?', 'Lisbon is the capital of…']) {
+  if (!prompts.includes(prompt)) err('Falta pregunta generada en inglés: ' + prompt);
+}
 console.log('inglés comprobado');
 console.log(errores ? errores + ' errores' : 'TODO OK'); process.exit(errores ? 1 : 0);

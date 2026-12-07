@@ -10,6 +10,7 @@ header{display:flex;gap:12px;align-items:center;padding:8px 14px;background:#0d0
 header h1{font-size:1.2rem;margin:0;color:var(--gold);flex:1}
 .pill{background:var(--card);border:1px solid #3a2f1d;border-radius:20px;padding:4px 12px;font-size:.9rem}
 .btn{background:#3a2f1d;border:1px solid var(--gold);border-radius:8px;padding:6px 14px}
+#bFast[aria-pressed="true"]{background:#245c36;border-color:var(--ok)}
 .btn:hover{background:#51421f}
 #menu{max-width:980px;margin:20px auto;padding:0 14px}
 #menu .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
@@ -76,6 +77,7 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 .fighter.en{--k:8px}
 .pilum{position:absolute;left:0;top:0;z-index:4;width:110px;height:6px;border-radius:3px;background:linear-gradient(90deg,#d9dde0 0 20%,#6b6b6b 20% 26%,#7a4a22 26%);box-shadow:0 1px 3px #0008;pointer-events:none}
 .pilum::before{content:"";position:absolute;left:-8px;top:-3px;border:6px solid transparent;border-right:12px solid #e4e8ea;border-left:0}
+.arena.quick .fighter{transition:none}.arena.quick .fighter img,.arena.quick .sold .impact{animation:none}
 @media(prefers-reduced-motion:reduce){.sold span,.fighter{transition:none}.sold.advance,.sold .impact,.node.att circle,.fighter img{animation:none}}
 .route-source{display:block;font-size:.8rem;color:#ead3a5}
 .li span{min-width:0}
@@ -116,7 +118,7 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 <div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>
 <header><h1>⚔️ <span data-t="title">Conquista Mundial</span> <small>beta</small></h1>
 <span class="pill" id="hCamp"></span><span class="pill" id="hProg"></span><span class="pill" id="hStars"></span>
-<button class="btn" id="bLang" aria-label="Idioma / Language">🌐</button><button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu" data-t="menu">☰ Menú</button></header>
+<button class="btn" id="bFast" aria-pressed="false" data-t="fastFight">Combate rápido</button><button class="btn" id="bLang" aria-label="Idioma / Language">🌐</button><button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu" data-t="menu">☰ Menú</button></header>
 
 <section id="menu"><h2 data-t="pick">Elige tu campaña</h2><div class="grid" id="camps"></div>
 <p data-t="how" style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.</p></section>
@@ -137,5 +139,12 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
  <div id="qbox"><div id="qbig"></div><div id="qtxt"></div><div id="opts"></div><div id="msg"></div><div id="tools"><button class="btn" id="hint" data-t="hint">💡 Pista (quita 2 opciones; premio máx. 2 ⭐)</button></div></div>
  <div id="end"></div>
 </div></div>
-<script src="js/data.js"></script><script src="js/geo.js"></script><script src="js/en.js"></script><script src="js/logic.js"></script><script src="js/i18n.js"></script><script src="js/ui.js"></script><script src="tests/e2e.js"></script>
+<script src="js/data.js"></script><script src="js/geo.js"></script><script src="js/en.js"></script><script src="js/logic.js"></script>
+<script>
+const testLang = new URLSearchParams(location.search).get('lang');
+localStorage.setItem('cm_lang', testLang === 'en' ? 'en' : 'es');
+localStorage.removeItem('cm_save_v1');
+localStorage.removeItem('cm_fast');
+sessionStorage.clear();
+</script><script src="js/i18n.js"></script><script src="js/ui.js"></script><script src="tests/e2e.js"></script>
 </body></html>

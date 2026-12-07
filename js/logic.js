@@ -45,6 +45,11 @@ function mk(texto, correcta, falsas, extra = {}) {
   return { t: texto, opts, ans: opts.indexOf(correcta), ...extra };
 }
 
+const EUROPE_QUESTIONS = {
+  es: ['¿Cuál es la bandera de {name}?', '¿De qué país es esta bandera?', '{capital} es la capital de…'],
+  en: ['Which is the flag of {name}?', 'Which country does this flag belong to?', '{capital} is the capital of…']
+};
+
 // Todas las preguntas posibles de un territorio
 function preguntas(scn, t) {
   const otros = scn.territorios.filter(x => x !== t);
@@ -59,9 +64,10 @@ function preguntas(scn, t) {
   }
   if (scn.flags) {
     const fl = distractores(t.icon, otros.map(x => x.icon));
-    qs.push(mk(`¿Cuál es la bandera de ${t.name}?`, t.icon, fl, { flags: true }));
-    qs.push(mk('¿De qué país es esta bandera?', t.name, distractores(t.name, otros.map(x => x.name)), { big: t.icon }));
-    qs.push(mk(`${t.cap} es la capital de…`, t.name, distractores(t.name, otros.map(x => x.name))));
+    const [flagOf, countryOf, capitalOf] = EUROPE_QUESTIONS[scn.language] || EUROPE_QUESTIONS.es;
+    qs.push(mk(flagOf.replace('{name}', t.name), t.icon, fl, { flags: true }));
+    qs.push(mk(countryOf, t.name, distractores(t.name, otros.map(x => x.name)), { big: t.icon }));
+    qs.push(mk(capitalOf.replace('{capital}', t.cap), t.name, distractores(t.name, otros.map(x => x.name))));
   }
   for (const [q, a, w] of t.facts || []) qs.push(mk(q, a, w));
   return qs;

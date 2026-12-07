@@ -1,7 +1,17 @@
 #!/usr/bin/env python3 -I
-"""Regenera tests/e2e.html a partir de index.html (rutas ../js y e2e.js). Ejecutar tras tocar index.html."""
-import os
-h = os.path.dirname(os.path.abspath(__file__))
-s = open(os.path.join(h, '..', 'index.html')).read().replace('<head>', '<head><base href="../">', 1)
-s = s.replace('<script src="js/ui.js"></script>', '<script src="js/ui.js"></script><script src="tests/e2e.js"></script>')
-open(os.path.join(h, '..', 'tests', 'e2e.html'), 'w').write(s)
+"""Regenera tests/e2e.html después de modificar index.html."""
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+html = (root / 'index.html').read_text().replace('<head>', '<head><base href="../">', 1)
+html = html.replace('<script src="js/i18n.js"></script>', """
+<script>
+const testLang = new URLSearchParams(location.search).get('lang');
+localStorage.setItem('cm_lang', testLang === 'en' ? 'en' : 'es');
+localStorage.removeItem('cm_save_v1');
+localStorage.removeItem('cm_fast');
+sessionStorage.clear();
+</script><script src="js/i18n.js"></script>""")
+html = html.replace('<script src="js/ui.js"></script>',
+                    '<script src="js/ui.js"></script><script src="tests/e2e.js"></script>')
+(root / 'tests/e2e.html').write_text(html)

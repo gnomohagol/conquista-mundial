@@ -505,7 +505,7 @@ function traducirDatos(data, missing) {
   };
   const out = {};
   for (const [id, c] of Object.entries(data)) {
-    out[id] = { ...c, titulo: tr(c.titulo), desc: tr(c.desc), home: c.home && terr(c.home),
+    out[id] = { ...c, language: 'en', titulo: tr(c.titulo), desc: tr(c.desc), home: c.home && terr(c.home),
       territorios: c.territorios.map(terr), campos: c.campos.map(f => ({ k: f.k, t: tr(f.t) })),
       extras: Object.fromEntries(Object.entries(c.extras || {}).map(([k, v]) => [k, v.map(tr)])) };
     if (c.t_cap) out[id].t_cap = Object.fromEntries(Object.entries(c.t_cap).map(([k, v]) => [tr(k), tr(v)]));

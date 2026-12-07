@@ -19,6 +19,14 @@ function beep(freqs, dur = 0.12, type = 'square') {
 $('bSnd').onclick = () => { mute = !mute; localStorage.setItem('cm_mute', mute ? '1' : '0'); $('bSnd').textContent = mute ? '🔇' : '🔊'; };
 $('bSnd').textContent = mute ? '🔇' : '🔊';
 
+const fastButton = $('bFast');
+fastButton.setAttribute('aria-pressed', localStorage.getItem('cm_fast') === '1');
+fastButton.onclick = () => {
+  const enabled = fastButton.getAttribute('aria-pressed') !== 'true';
+  fastButton.setAttribute('aria-pressed', enabled);
+  localStorage.setItem('cm_fast', enabled ? '1' : '0');
+};
+
 // ---------- menú ----------
 function showMenu() {
   $('menu').style.display = 'block'; $('game').style.display = 'none';
@@ -210,10 +218,13 @@ function soldiers(el, n, total) {
 }
 function battle(i) {
   const t = G.N[i];
-  B = { i, t, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
+  const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  B = { i, t, quick, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
   $('meN').textContent = T('yourArmy'); $('enN').textContent = t.icon + ' ' + t.name;
   soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
+  $('arena').classList.toggle('quick', quick);
+  loadFrames(quick ? 1 : FRAMES);
   for (const side of ['me', 'en']) { $(side + 'F').classList.remove('fallen', 'hurt'); setFrame(side, 0); }
   nextQ();
 }
@@ -224,14 +235,20 @@ function nextQ() {
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
 }
 // ---- legionarios animados (fotogramas de vídeo recortados; ver tools/prep_legionarios.py) ----
-const FRAMES = 30, RELEASE = 18, REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FRAMES = 30, RELEASE = 18;
 const FR = { me: [], en: [] };
-for (const [side, dir] of [['me', 'azul'], ['en', 'rojo']])
-  for (let i = 0; i < FRAMES; i++) { const im = new Image(); im.src = `assets/legionarios/${dir}/${String(i).padStart(2, '0')}.webp`; FR[side].push(im); }
+function loadFrames(count) {
+  for (const [side, dir] of [['me', 'azul'], ['en', 'rojo']]) {
+    for (let i = FR[side].length; i < count; i++) {
+      const frame = new Image();
+      frame.src = `assets/legionarios/${dir}/${String(i).padStart(2, '0')}.webp`;
+      FR[side].push(frame);
+    }
+  }
+}
 const setFrame = (side, i) => { $(side + 'Img').src = FR[side][i].src; };
 function throwAnim(side, onRelease) {      // reproduce el lanzamiento; llama a onRelease al soltar el pilum
   return new Promise(res => {
-    if (REDUCED()) { onRelease(); return res(); }
     let i = 0; const t = setInterval(() => {
       setFrame(side, i); if (i === RELEASE) onRelease(); i++;
       if (i >= FRAMES) { clearInterval(t); setTimeout(() => { setFrame(side, 0); res(); }, 150); }
@@ -239,7 +256,6 @@ function throwAnim(side, onRelease) {      // reproduce el lanzamiento; llama a 
   });
 }
 function fly(from, to) {                   // pilum volando de un legionario al otro
-  if (REDUCED()) return Promise.resolve();
   return new Promise(res => {
     const ar = $('arena').getBoundingClientRect(), a = $(from + 'Img').getBoundingClientRect(), b = $(to + 'Img').getBoundingClientRect();
     const me = from === 'me';
@@ -255,6 +271,7 @@ function fly(from, to) {                   // pilum volando de un legionario al 
 }
 function hurt(side) { const f = $(side + 'F'); f.classList.remove('hurt'); void f.offsetWidth; f.classList.add('hurt'); }
 async function attack(from, to, onHit) {
+  if (B.quick) { onHit(); return; }
   let release; const rel = new Promise(r => { release = r; });
   const done = throwAnim(from, release); await rel; await fly(from, to); hurt(to); onHit(); await done;
 }
@@ -264,7 +281,7 @@ async function answer(k) {
   bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); [...bs].forEach(b => b.disabled = true);
   if (ok) { beep([660, 880], .1); $('msg').textContent = T('hit'); await attack('me', 'en', () => { B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); if (B.en <= 0) $('enF').classList.add('fallen'); }
   else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = T('miss', { a: q.opts[q.ans] }); await attack('en', 'me', () => { B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }); if (B.me <= 0) $('meF').classList.add('fallen'); }
-  if (ok) await new Promise(r => setTimeout(r, 500));
+  if (ok) await new Promise(r => setTimeout(r, B.quick ? 220 : 500));
   else { B.fails.push(q); await new Promise(r => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = T('next'); b.style.marginLeft = '10px'; b.onclick = r; $('msg').appendChild(b); b.focus(); }); }
   if (B.en <= 0) return fin(true); if (B.me <= 0) return fin(false);
   nextQ();
