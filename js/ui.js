@@ -58,13 +58,18 @@ function start(c) {
 function centerMap() {
   const wrap = $('mapwrap'), first = [...conq][0];
   const dot = first === undefined ? null : $('svg').querySelector(`.node[data-i="${first}"] circle`);
-  const box = $('svg').viewBox.baseVal, scale = $('svg').clientWidth / box.width;
+  const box = $('svg').viewBox.baseVal, scale = Math.min($('svg').clientWidth / box.width, $('svg').clientHeight / box.height);
   const x = dot ? dot.cx.baseVal.value : box.width / 2, y = dot ? dot.cy.baseVal.value : box.height / 2;
   wrap.scrollLeft = x * scale - wrap.clientWidth / 2; wrap.scrollTop = y * scale - wrap.clientHeight / 2;
 }
 let zoom = 1;
-$('zp').onclick = () => { zoom = Math.min(3, zoom + 0.4); $('svg').style.width = zoom * 100 + '%'; };
-$('zm').onclick = () => { zoom = Math.max(1, zoom - 0.4); $('svg').style.width = zoom * 100 + '%'; };
+function applyZoom() {
+  const sv = $('svg'), fit = !scn.zoom && !matchMedia('(max-width: 800px)').matches;   // campañas sin zoom propio: caben enteras
+  sv.style.width = zoom * 100 + '%';
+  sv.style.maxHeight = fit ? `calc((100vh - 86px) * ${zoom})` : 'none';
+}
+$('zp').onclick = () => { zoom = Math.min(3, zoom + 0.4); applyZoom(); };
+$('zm').onclick = () => { zoom = Math.max(1, zoom - 0.4); applyZoom(); };
 const stars = () => (save[scn.id] || { stars: 0 }).stars;
 function isLandRoute(i, j) {
   const a = G.N[i].id, b = G.N[j].id;
@@ -80,7 +85,7 @@ function attackOrigins(i) {
 function draw() {
   const [lo0, lo1] = scn.vista.lon, [la0, la1] = scn.vista.lat, K = 0.7, W = 1000;
   const H = W * ((la1 - la0) / ((lo1 - lo0) * K)); const px = (n) => ({ x: 30 + (n.lon - lo0) / (lo1 - lo0) * (W - 60), y: 30 + (la1 - n.lat) / (la1 - la0) * (H - 60) });
-  const sv = $('svg'); sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.style.width = zoom * 100 + '%';
+  const sv = $('svg'); sv.setAttribute('viewBox', `0 0 ${W} ${H}`); applyZoom();
   const att = atacables(G, conq), eleccion = conq.size === 0;
   let h = '';
   // rejilla suave

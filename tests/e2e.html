@@ -20,7 +20,7 @@ header h1{font-size:1.2rem;margin:0;color:var(--gold);flex:1}
 .bar{height:8px;background:#0d0b08;border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--gold)}
 #game{display:none;grid-template-columns:minmax(0,1fr) 280px;gap:10px;padding:10px}
 @media(max-width:800px){#game{grid-template-columns:minmax(0,1fr)}}
-#mapwrap{position:relative;max-height:82vh;overflow:auto;background:radial-gradient(#2c4d63,#173040);border:3px solid #5a4727;border-radius:10px}
+#mapwrap{position:relative;max-height:calc(100vh - 80px);overflow:auto;background:radial-gradient(#2c4d63,#173040);border:3px solid #5a4727;border-radius:10px}
 svg{width:100%;height:auto;display:block}
 #mapbox{position:relative;min-width:0;align-self:start}
 #zoom{position:absolute;top:9px;right:20px;z-index:3;display:flex;gap:4px}#zoom button{width:34px;height:34px;font-size:1.2rem;background:#0d0b08cc;border:1px solid var(--gold);border-radius:8px}
@@ -39,7 +39,7 @@ svg{width:100%;height:auto;display:block}
 .node text.fl{text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .node text.nm{text-anchor:middle;fill:#fff;font-size:10px;paint-order:stroke;stroke:#000;stroke-width:3px;pointer-events:none}
 @keyframes pulse{50%{stroke-width:6}}
-aside{background:var(--card);border:1px solid #3a2f1d;border-radius:10px;padding:12px;max-height:80vh;overflow:auto}
+aside{background:var(--card);border:1px solid #3a2f1d;border-radius:10px;padding:12px;max-height:calc(100vh - 74px);overflow:auto}
 aside h3{margin:.2em 0 .5em;color:var(--gold)}
 .li{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:#3a1d1d;border:1px solid #7a3b3b;border-radius:8px;padding:6px 10px;margin:4px 0}
 #aBody .li{min-height:44px}
@@ -138,6 +138,15 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 #langScreen button{font-size:1.4rem;padding:18px 34px;min-width:220px}
 @media(max-width:600px){header{gap:6px;padding:6px 8px}header h1{font-size:1rem;white-space:nowrap}header .pill{font-size:.8rem;padding:3px 8px}
 header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* Pantallas apaisadas y bajas (Chromebook de 11"): arena a la izquierda, pregunta a la derecha */
+@media(min-width:900px) and (max-height:850px){
+.bwrap{max-width:1300px;min-height:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center;align-items:center}
+.arena{--sh:min(290px,22vw,60vh)}
+#qbox,.illustrated #qbox{margin-top:0;padding:14px}
+#end,.illustrated #end{margin-top:0;padding:10px}
+#qbig{font-size:3.6rem}
+#end .big{font-size:2.6rem}#end h2{margin:.3em 0}#end p{margin:.4em 0}
+.rev{max-height:34vh;overflow:auto;margin:8px auto}}
 </style></head><body>
 <div id="langScreen" role="dialog" aria-label="Idioma / Language"><h2>⚔️ Elige idioma · Choose language</h2>
 <div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>

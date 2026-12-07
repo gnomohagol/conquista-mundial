@@ -175,7 +175,7 @@ const DATA = {
  europa: {
    id:'europa', titulo:'Europa actual', icono:'🇪🇺', color:'#2a5d9f',
    desc:'Los 41 países de la Europa de hoy.', home:null, reach:5,
-   zoom:1.1, territorios:EU, flags:true, vista:{lon:[-26,46], lat:[33,68]}, r:13,
+   zoom:1, territorios:EU, flags:true, vista:{lon:[-26,46], lat:[33,68]}, r:13,
    campos:[
      {k:'cap', t:'¿Cuál es la capital de {name}?'},
      {k:'cur', t:'¿Qué moneda usa hoy {name}?'},
