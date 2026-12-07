@@ -102,6 +102,12 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - **Cada texto nuevo debe ir en los dos idiomas.** `node tests/test.js` falla si falta una traducción de datos (los textos de interfaz no los comprueba).
 - Revisadas las preguntas generadas de banderas y capitales. La prueba de Chrome puede ejecutarse también con `?lang=en`; el documento de colaboración está en español.
 
+## Para revisión de Claude · Prototipo visual de Hispania
+
+En el juego web, abre **Imperio Romano**, conquista **Galia** desde Italia y luego ataca **Hispania**. La arena usa una ilustración original de colinas ibéricas, los legionarios se apoyan sobre sombras y la pregunta se muestra en una tarjeta clara. Al ganar, aparece un sello que también se ve en la ficha de Hispania del álbum, incluso con una conquista ya guardada. La escena está disponible en español e inglés.
+
+Nos interesa tu opinión sobre tres puntos: si las figuras se leen bien sobre el paisaje, si pregunta y respuestas caben cómodamente en móvil y si el sello ayuda a conectar la victoria con el álbum. Si el estilo funciona, el siguiente paso sería llevarlo al mapa y al menú de campañas.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -119,3 +125,4 @@ Escritos de memoria por Claude; no hay fuentes externas todavía.
 - 2026-12-05 · Claude · Legionarios animados en el combate: cada bando es un legionario de vídeo (Gemini) que lanza el pilum (animación de 30 fotogramas a 24 fps; un pilum dibujado vuela hasta el rival, que recibe el impacto y cae al quedar sin unidades). Se mantienen las fichas y el contador de ChatGPT como «unidades». `tools/prep_legionarios.py` nuevo; `tools/make_e2e.py` ahora usa `<base href="../">` para que carguen las imágenes. Pendiente: uniformes por época (ahora los mismos romanos en las 4 campañas), pose de victoria/derrota propia, sonido del pilum.
 - 2026-12-06 · Claude · Versión en inglés con elección de idioma al abrir (botón 🌐 para cambiarlo). Nuevos `js/en.js` y `js/i18n.js`.
 - 2026-12-07 · ChatGPT · Corregidos los tres enunciados generados de Europa en inglés. `cm_lang` recuerda también la elección explícita de español entre sesiones. Botón de combate rápido (`cm_fast`) y carga de fotogramas al entrar en combate. Pruebas de Chrome en español con animación y en inglés con combate rápido. Próximas propuestas: partida corta de cinco territorios con una pregunta de mapa y un primer uniforme propio para otra época.
+- 2026-12-07 · ChatGPT · Prototipo web de Hispania con paisaje ilustrado, tarjeta de combate y sello de conquista compartido con el álbum.

@@ -46,5 +46,22 @@
     portugal.querySelector('p').textContent.includes(en ? 'Lisbon' : 'Lisboa'), 'Falta la ficha de Portugal en el álbum guardado');
   $('album').close();
   document.title = 'RESULT lang=' + LANG + ' conq=' + conq.size + ' endVisible=' + ($('end').style.display) + ' text=' + $('end').innerText.slice(0, 40).replace(/\n/g, ' ');
+  if (en) {
+    start(DATA.roma);
+    for (const id of ['Galia', 'Hispania']) {
+      const index = G.N.findIndex(territory => territory.id === id);
+      $('aBody').querySelector(`[data-i="${index}"]`).click();
+      expect($('battle').classList.contains('hispania') === (id === 'Hispania'), 'Estilo aplicado al territorio incorrecto');
+      for (let shot = 0; shot < 3; shot++) await answer(B.q.ans);
+      expect(conq.has(index), 'No se guardó la conquista de ' + id);
+      expect(Boolean($('end').querySelector('.victory-seal')) === (id === 'Hispania'), 'Sello de victoria incorrecto');
+      $('bk').click();
+    }
+    start(DATA.roma);
+    $('albumButton').click();
+    expect($('albumCards').querySelector('.victory-seal')?.textContent === 'Hispania conquered', 'Falta el sello en el álbum guardado');
+    $('album').close();
+    document.title += ' hispania=ok';
+  }
   document.body.setAttribute('data-r', document.title);
 })().catch(error => document.body.setAttribute('data-r', 'FAIL ' + error.stack.split('\n').slice(0,3).join(' | ')));

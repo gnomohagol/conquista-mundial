@@ -154,6 +154,17 @@ function clickNode(i) {
 }
 function saveNow(extraStars = 0) { save[scn.id] = { conq: [...conq], stars: stars() + extraStars }; persist(); }
 
+function isHispania(territory) {
+  return scn.id === 'roma' && territory.id === 'Hispania';
+}
+
+function victorySeal() {
+  const seal = document.createElement('span');
+  seal.className = 'victory-seal';
+  seal.textContent = T('victorySeal');
+  return seal;
+}
+
 // ---------- álbum ----------
 $('albumButton').onclick = () => {
   const cards = $('albumCards');
@@ -194,6 +205,7 @@ $('albumButton').onclick = () => {
     if (territory.city) fact.textContent = T('cityFact', territory);
     else if (territory.cap) fact.textContent = T('capFact', territory);
     card.appendChild(fact);
+    if (isHispania(territory)) card.appendChild(victorySeal());
     cards.appendChild(card);
     if (outline) {
       const {x, y, width, height} = shape.getBBox();
@@ -223,6 +235,7 @@ function battle(i) {
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
   $('meN').textContent = T('yourArmy'); $('enN').textContent = t.icon + ' ' + t.name;
   soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
+  $('battle').classList.toggle('hispania', isHispania(t));
   $('arena').classList.toggle('quick', quick);
   loadFrames(quick ? 1 : FRAMES);
   for (const side of ['me', 'en']) { $(side + 'F').classList.remove('fallen', 'hurt'); setFrame(side, 0); }
@@ -299,6 +312,7 @@ function fin(win) {
     const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
     e.innerHTML = `<div class="big">🏴</div><h2>${T('won', B.t)}</h2><p>${T('survivors', { n: B.me, st })}${B.hinted ? T('hintCap') : ''}</p><div class="sold" id="survivors"></div>${repaso()}${all ? `<h2>${T('campaignDone')}</h2>` : ''}<button class="btn" id="bk">${T('back')}</button>`;
+    if (isHispania(B.t)) e.querySelector('.big').replaceWith(victorySeal());
     soldiers($('survivors'), B.me, HITS);
   } else {
     beep([300, 220, 150], .2, 'sawtooth');
