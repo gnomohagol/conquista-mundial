@@ -51,15 +51,16 @@
     for (const id of ['Galia', 'Hispania']) {
       const index = G.N.findIndex(territory => territory.id === id);
       $('aBody').querySelector(`[data-i="${index}"]`).click();
-      expect($('battle').classList.contains('hispania') === (id === 'Hispania'), 'Estilo aplicado al territorio incorrecto');
+      expect($('battle').dataset.scene === id.toLowerCase(), 'Estilo aplicado al territorio incorrecto');
+      expect($('enImg').src.endsWith(id === 'Galia' ? 'galia-auxiliar.webp' : 'legionarios/rojo/00.webp'), 'Rival de otra región');
       for (let shot = 0; shot < 3; shot++) await answer(B.q.ans);
       expect(conq.has(index), 'No se guardó la conquista de ' + id);
-      expect(Boolean($('end').querySelector('.victory-seal')) === (id === 'Hispania'), 'Sello de victoria incorrecto');
+      expect($('end').querySelector('.victory-seal'), 'Sello de victoria incorrecto');
       $('bk').click();
     }
     start(DATA.roma);
     $('albumButton').click();
-    expect($('albumCards').querySelector('.victory-seal')?.textContent === 'Hispania conquered', 'Falta el sello en el álbum guardado');
+    expect([...$('albumCards').querySelectorAll('.victory-seal')].some(seal => seal.textContent === 'Hispania conquered'), 'Falta el sello en el álbum guardado');
     $('album').close();
     document.title += ' hispania=ok';
   }

@@ -163,14 +163,18 @@ function clickNode(i) {
 }
 function saveNow(extraStars = 0) { save[scn.id] = { conq: [...conq], stars: stars() + extraStars }; persist(); }
 
-function isHispania(territory) {
-  return scn.id === 'roma' && territory.id === 'Hispania';
-}
+const BATTLE_SCENES = {
+  roma: {
+    Hispania: { landscape: 'hispania' },
+    Galia: { landscape: 'galia', defender: 'assets/galia-auxiliar.webp', alt: 'gaulDefender' }
+  }
+};
+const battleScene = territory => BATTLE_SCENES[scn.id]?.[territory.id];
 
-function victorySeal() {
+function victorySeal(territory) {
   const seal = document.createElement('span');
   seal.className = 'victory-seal';
-  seal.textContent = T('victorySeal');
+  seal.textContent = T('victorySeal', territory);
   return seal;
 }
 
@@ -214,7 +218,7 @@ $('albumButton').onclick = () => {
     if (territory.city) fact.textContent = T('cityFact', territory);
     else if (territory.cap) fact.textContent = T('capFact', territory);
     card.appendChild(fact);
-    if (isHispania(territory)) card.appendChild(victorySeal());
+    if (battleScene(territory)) card.appendChild(victorySeal(territory));
     cards.appendChild(card);
     if (outline) {
       const {x, y, width, height} = shape.getBBox();
@@ -240,11 +244,15 @@ function soldiers(el, n, total) {
 function battle(i) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  B = { i, t, quick, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
+  const scene = battleScene(t);
+  B = { i, t, scene, quick, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
   $('meN').textContent = T('yourArmy'); $('enN').textContent = t.icon + ' ' + t.name;
   soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
-  $('battle').classList.toggle('hispania', isHispania(t));
+  $('battle').classList.toggle('illustrated', Boolean(scene));
+  $('battle').dataset.scene = scene?.landscape || '';
+  $('enF').classList.toggle('local-unit', Boolean(scene?.defender));
+  $('enImg').alt = T(scene?.alt || 'enemyLeg');
   $('arena').classList.toggle('quick', quick);
   loadFrames(quick ? 1 : FRAMES);
   for (const side of ['me', 'en']) { $(side + 'F').classList.remove('fallen', 'hurt'); setFrame(side, 0); }
@@ -261,6 +269,7 @@ const FRAMES = 30, RELEASE = 18;
 const FR = { me: [], en: [] };
 function loadFrames(count) {
   for (const [side, dir] of [['me', 'azul'], ['en', 'rojo']]) {
+    if (side === 'en' && B.scene?.defender) continue;
     for (let i = FR[side].length; i < count; i++) {
       const frame = new Image();
       frame.src = `assets/legionarios/${dir}/${String(i).padStart(2, '0')}.webp`;
@@ -268,7 +277,9 @@ function loadFrames(count) {
     }
   }
 }
-const setFrame = (side, i) => { $(side + 'Img').src = FR[side][i].src; };
+function setFrame(side, i) {
+  $(side + 'Img').src = (side === 'en' && B.scene?.defender) || FR[side][i].src;
+}
 function throwAnim(side, onRelease) {      // reproduce el lanzamiento; llama a onRelease al soltar el pilum
   return new Promise(res => {
     let i = 0; const t = setInterval(() => {
@@ -294,6 +305,13 @@ function fly(from, to) {                   // pilum volando de un legionario al 
 function hurt(side) { const f = $(side + 'F'); f.classList.remove('hurt'); void f.offsetWidth; f.classList.add('hurt'); }
 async function attack(from, to, onHit) {
   if (B.quick) { onHit(); return; }
+  if (from === 'en' && B.scene?.defender) {
+    $('enImg').animate([{ translate: '0' }, { translate: '-9px' }, { translate: '0' }], { duration: 360 });
+    await fly(from, to);
+    hurt(to);
+    onHit();
+    return;
+  }
   let release; const rel = new Promise(r => { release = r; });
   const done = throwAnim(from, release); await rel; await fly(from, to); hurt(to); onHit(); await done;
 }
@@ -321,7 +339,7 @@ function fin(win) {
     const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
     e.innerHTML = `<div class="big">🏴</div><h2>${T('won', B.t)}</h2><p>${T('survivors', { n: B.me, st })}${B.hinted ? T('hintCap') : ''}</p><div class="sold" id="survivors"></div>${repaso()}${all ? `<h2>${T('campaignDone')}</h2>` : ''}<button class="btn" id="bk">${T('back')}</button>`;
-    if (isHispania(B.t)) e.querySelector('.big').replaceWith(victorySeal());
+    if (B.scene) e.querySelector('.big').replaceWith(victorySeal(B.t));
     soldiers($('survivors'), B.me, HITS);
   } else {
     beep([300, 220, 150], .2, 'sawtooth');

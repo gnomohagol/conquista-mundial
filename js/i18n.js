@@ -14,7 +14,7 @@ const UI = {
   standing: '{n} / {total} en pie', yourArmy: 'Tu ejército', yourLeg: 'Tu legionario', enemyLeg: 'Legionario enemigo',
   aim: 'Acierta para disparar. ¡Cuidado con el contraataque!', hit: '🎯 ¡Acierto! Disparas…', miss: '❌ Fallo. Respuesta: {a} — ¡te disparan!', next: 'Continuar ▶',
   fastFight: 'Combate rápido', hint: '💡 Pista (quita 2 opciones; premio máx. 2 ⭐)', hintUsed: '💡 Pista usada: dos opciones descartadas.', review: '📖 Para repasar:',
-  victorySeal: 'Hispania conquistada', won: '¡Has conquistado {name}!', survivors: 'Soldados en pie: {n} · +{st} ⭐', hintCap: ' (máx. 2 por usar la pista)', campaignDone: '🏆 ¡Campaña completada!', back: 'Volver al mapa',
+  gaulDefender: 'Auxiliar romano de la Galia', victorySeal: 'Conquista de {name}', won: '¡Has conquistado {name}!', survivors: 'Soldados en pie: {n} · +{st} ⭐', hintCap: ' (máx. 2 por usar la pista)', campaignDone: '🏆 ¡Campaña completada!', back: 'Volver al mapa',
   lost: 'Tu ejército ha sido derrotado', resists: '{name} resiste. ¡Repasa y vuelve a intentarlo!'
  },
  en: {
@@ -27,7 +27,7 @@ const UI = {
   standing: '{n} / {total} standing', yourArmy: 'Your army', yourLeg: 'Your legionary', enemyLeg: 'Enemy legionary',
   aim: 'Answer correctly to throw. Beware of the counter-attack!', hit: '🎯 Correct! You throw…', miss: '❌ Wrong. Answer: {a} — they throw at you!', next: 'Continue ▶',
   fastFight: 'Quick combat', hint: '💡 Hint (removes 2 options; max reward 2 ⭐)', hintUsed: '💡 Hint used: two options removed.', review: '📖 To review:',
-  victorySeal: 'Hispania conquered', won: '{name} conquered!', survivors: 'Soldiers standing: {n} · +{st} ⭐', hintCap: ' (max 2 after using the hint)', campaignDone: '🏆 Campaign complete!', back: 'Back to the map',
+  gaulDefender: 'Roman auxiliary in Gaul', victorySeal: '{name} conquered', won: '{name} conquered!', survivors: 'Soldiers standing: {n} · +{st} ⭐', hintCap: ' (max 2 after using the hint)', campaignDone: '🏆 Campaign complete!', back: 'Back to the map',
   lost: 'Your army has been defeated', resists: '{name} holds out. Review and try again!'
  }
 };

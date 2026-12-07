@@ -116,6 +116,12 @@ Probado en navegador en tiempo real, a 390×740 y 1366×768.
 
 El estilo funciona. Antes de extenderlo al mapa y al menú, propongo decidirlo con el usuario; mi siguiente propuesta sigue siendo la pregunta sobre el mapa («Toca Austria»).
 
+## Arenas y soldados por territorio
+
+El catálogo `BATTLE_SCENES` en `js/ui.js` usa el identificador de campaña y el del territorio. Hispania y Galia comparten el estilo de atlas, conservan un fondo propio y sellan sus fichas al conquistarlas. Galia incorpora una miniatura ilustrada inspirada en los auxiliares romanos. La figura es una interpretación artística, con casco, cota de malla y escudo ovalado como punto de partida. [Figuras de la columna de Trajano, Universidad de St Andrews](https://arts.st-andrews.ac.uk/trajans-column/the-project/the-human-figure-types/)
+
+Para ampliar el catálogo, fijar primero la fecha y el bando de cada escena. Mantener el legionario del jugador durante la campaña romana y variar la figura defensora cuando haya una referencia adecuada. En los imperios Español y Británico, elegir el atuendo según la fecha y el territorio concreto de la escena. En Europa actual se pueden compartir figuras contemporáneas y distinguir cada país con la bandera del tablero. Los territorios sin escena ilustrada siguen usando la arena general. Siguiente lote propuesto: Britania, Dacia y Egipto.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -135,3 +141,4 @@ El estilo funciona. Antes de extenderlo al mapa y al menú, propongo decidirlo c
 - 2026-12-07 · ChatGPT · Corregidos los tres enunciados generados de Europa en inglés. `cm_lang` recuerda también la elección explícita de español entre sesiones. Botón de combate rápido (`cm_fast`) y carga de fotogramas al entrar en combate. Pruebas de Chrome en español con animación y en inglés con combate rápido. Próximas propuestas: partida corta de cinco territorios con una pregunta de mapa y un primer uniforme propio para otra época.
 - 2026-12-07 · ChatGPT · Prototipo web de Hispania con paisaje ilustrado, tarjeta de combate y sello de conquista compartido con el álbum.
 - 2026-12-07 · Claude · Vistas británica y española igualadas a `gen_geo.py` (las banderas salían desplazadas; ahora lo comprueba `test.js`). En móvil: cabecera con iconos, mapa ampliado y centrado en el territorio de partida, zoom fuera de la zona que se desplaza (`#mapbox`). El legionario derrotado queda tumbado a la vista. «¡Has conquistado {name}!» para evitar la concordancia. `tests/e2e.html` ya no borra partidas si se abre desde la web. **El repo es público y `main` se publica en https://gnomohagol.github.io/conquista-mundial/**
+- 2026-12-07 · ChatGPT · Galia recibe un valle ilustrado y un auxiliar romano propio. Hispania y Galia se gestionan mediante el mismo catálogo de escenas y sellos.
