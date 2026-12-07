@@ -51,7 +51,16 @@ function start(c) {
   const s = save[c.id];
   conq = new Set(s ? s.conq : (c.home ? [0] : []));
   $('menu').style.display = 'none'; $('game').style.display = 'grid';
-  zoom = scn.zoom || 1; draw();
+  const narrow = matchMedia('(max-width: 600px)').matches;
+  zoom = narrow ? 2.6 : scn.zoom || 1; draw(); centerMap();
+}
+// con el mapa ampliado, deja a la vista el territorio de partida (o el centro si aún no se ha elegido)
+function centerMap() {
+  const wrap = $('mapwrap'), first = [...conq][0];
+  const dot = first === undefined ? null : $('svg').querySelector(`.node[data-i="${first}"] circle`);
+  const box = $('svg').viewBox.baseVal, scale = $('svg').clientWidth / box.width;
+  const x = dot ? dot.cx.baseVal.value : box.width / 2, y = dot ? dot.cy.baseVal.value : box.height / 2;
+  wrap.scrollLeft = x * scale - wrap.clientWidth / 2; wrap.scrollTop = y * scale - wrap.clientHeight / 2;
 }
 let zoom = 1;
 $('zp').onclick = () => { zoom = Math.min(3, zoom + 0.4); $('svg').style.width = zoom * 100 + '%'; };
@@ -148,7 +157,7 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
 }
 
 function clickNode(i) {
-  if (conq.size === 0) { conq.add(i); saveNow(); draw(); beep([523, 659, 784]); return; }
+  if (conq.size === 0) { conq.add(i); saveNow(); draw(); centerMap(); beep([523, 659, 784]); return; }
   if (!atacables(G, conq).has(i)) return;
   battle(i);
 }

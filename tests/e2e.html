@@ -22,7 +22,8 @@ header h1{font-size:1.2rem;margin:0;color:var(--gold);flex:1}
 @media(max-width:800px){#game{grid-template-columns:minmax(0,1fr)}}
 #mapwrap{position:relative;max-height:82vh;overflow:auto;background:radial-gradient(#2c4d63,#173040);border:3px solid #5a4727;border-radius:10px}
 svg{width:100%;height:auto;display:block}
-#zoom{position:sticky;top:6px;float:right;margin:6px;z-index:3;display:flex;gap:4px}#zoom button{width:34px;height:34px;font-size:1.2rem;background:#0d0b08cc;border:1px solid var(--gold);border-radius:8px}
+#mapbox{position:relative;min-width:0;align-self:start}
+#zoom{position:absolute;top:9px;right:20px;z-index:3;display:flex;gap:4px}#zoom button{width:34px;height:34px;font-size:1.2rem;background:#0d0b08cc;border:1px solid var(--gold);border-radius:8px}
 .land{fill:#3d4a3f;stroke:#5d6e60;stroke-width:.8}
 .reg{stroke:#0d0b08;stroke-width:1;stroke-linejoin:round}
 .reg.mine{fill:#2e8b57}.reg.free{fill:#6b7a6e}.reg.att{fill:#b84040;cursor:pointer}
@@ -70,8 +71,8 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 .fighter.en{right:0;--x:18%;transform:translateX(var(--x))}
 .fighter.hurt img{animation:hurt .4s}
 .fighter.fallen{opacity:.35}
-.fighter.me.fallen{transform:translateX(var(--x)) rotate(-82deg) translateY(8%)}
-.fighter.en.fallen{transform:translateX(var(--x)) rotate(82deg) translateY(8%)}
+.fighter.me.fallen{transform:translate(calc(var(--sh) * .45),calc(var(--sh) * -.24)) rotate(-82deg)}
+.fighter.en.fallen{transform:translate(calc(var(--sh) * -.45),calc(var(--sh) * -.24)) rotate(82deg)}
 @keyframes bob{50%{transform:translateY(-3px)}}
 @keyframes hurt{25%{filter:brightness(2.2) sepia(1) hue-rotate(-30deg) saturate(4);transform:translateX(var(--k,-8px))}60%{transform:translateX(calc(var(--k,-8px) * -.5))}}
 .fighter.en{--k:8px}
@@ -131,17 +132,19 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 #langScreen h2{color:var(--gold);margin:0}
 #langScreen .row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 #langScreen button{font-size:1.4rem;padding:18px 34px;min-width:220px}
+@media(max-width:600px){header{gap:6px;padding:6px 8px}header h1{font-size:1rem;white-space:nowrap}header .pill{font-size:.8rem;padding:3px 8px}
+header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 </style></head><body>
 <div id="langScreen" role="dialog" aria-label="Idioma / Language"><h2>⚔️ Elige idioma · Choose language</h2>
 <div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>
 <header><h1>⚔️ <span data-t="title">Conquista Mundial</span> <small>beta</small></h1>
 <span class="pill" id="hCamp"></span><span class="pill" id="hProg"></span><span class="pill" id="hStars"></span>
-<button class="btn" id="bFast" aria-pressed="false" data-t="fastFight">Combate rápido</button><button class="btn" id="bLang" aria-label="Idioma / Language">🌐</button><button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu" data-t="menu">☰ Menú</button></header>
+<button class="btn" id="bFast" aria-pressed="false"><span aria-hidden="true">⚡</span> <span class="lbl" data-t="fastFight">Combate rápido</span></button><button class="btn" id="bLang" aria-label="Idioma / Language">🌐</button><button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu"><span aria-hidden="true">☰</span> <span class="lbl" data-t="menu">Menú</span></button></header>
 
 <section id="menu"><h2 data-t="pick">Elige tu campaña</h2><div class="grid" id="camps"></div>
 <p data-t="how" style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.</p></section>
 
-<section id="game"><div id="mapwrap"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><svg id="svg"></svg></div>
+<section id="game"><div id="mapbox"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><div id="mapwrap"><svg id="svg"></svg></div></div>
 <aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div><button class="btn" id="albumButton" data-t="album">Álbum de conquista</button></aside></section>
 
 <dialog id="album" aria-labelledby="albumTitle">
@@ -159,6 +162,7 @@ aside h3{margin:.2em 0 .5em;color:var(--gold)}
 </div></div>
 <script src="js/data.js"></script><script src="js/geo.js"></script><script src="js/en.js"></script><script src="js/logic.js"></script>
 <script>
+if (location.protocol !== 'file:') { location.replace('index.html'); throw new Error('solo local'); }
 const testLang = new URLSearchParams(location.search).get('lang');
 localStorage.setItem('cm_lang', testLang === 'en' ? 'en' : 'es');
 localStorage.removeItem('cm_save_v1');

@@ -34,4 +34,10 @@ for (const prompt of ['Which is the flag of Portugal?', 'Which country does this
   if (!prompts.includes(prompt)) err('Falta pregunta generada en inglés: ' + prompt);
 }
 console.log('inglés comprobado');
+// las banderas solo caen sobre su país si la vista del juego es la misma con la que se generó el mapa
+const gen = fs.readFileSync(path.join(__dirname, '../tools/gen_geo.py'), 'utf8');
+for (const scn of Object.values(DATA)) {
+  const m = gen.match(new RegExp(`'${scn.id}': \\(\\{'lon':\\[([^\\]]+)\\],'lat':\\[([^\\]]+)\\]`));
+  if (!m || m[1] !== String(scn.vista.lon) || m[2] !== String(scn.vista.lat)) err(scn.id + ': la vista no coincide con tools/gen_geo.py');
+}
 console.log(errores ? errores + ' errores' : 'TODO OK'); process.exit(errores ? 1 : 0);

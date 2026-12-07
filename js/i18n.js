@@ -5,7 +5,7 @@ if (LANG === 'en') Object.assign(DATA, traducirDatos(DATA));
 
 const UI = {
  es: {
-  title: 'Conquista Mundial', beta: 'beta', menu: '☰ Menú', pick: 'Elige tu campaña',
+  title: 'Conquista Mundial', beta: 'beta', menu: 'Menú', pick: 'Elige tu campaña',
   how: 'Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.',
   conquered: '{n} / {total} conquistados', start: 'Empezar', cont: 'Continuar', reset: 'Reiniciar', confirmReset: '¿Borrar el progreso de esta campaña?',
   land: ' (tierra)', sea: ' (mar)', from: 'Desde ', chooseCountry: 'Elige tu país', targets: 'Territorios atacables', allDone: '🏆 ¡Lo has conquistado todo!',
@@ -14,11 +14,11 @@ const UI = {
   standing: '{n} / {total} en pie', yourArmy: 'Tu ejército', yourLeg: 'Tu legionario', enemyLeg: 'Legionario enemigo',
   aim: 'Acierta para disparar. ¡Cuidado con el contraataque!', hit: '🎯 ¡Acierto! Disparas…', miss: '❌ Fallo. Respuesta: {a} — ¡te disparan!', next: 'Continuar ▶',
   fastFight: 'Combate rápido', hint: '💡 Pista (quita 2 opciones; premio máx. 2 ⭐)', hintUsed: '💡 Pista usada: dos opciones descartadas.', review: '📖 Para repasar:',
-  victorySeal: 'Hispania conquistada', won: '¡{name} conquistado!', survivors: 'Soldados en pie: {n} · +{st} ⭐', hintCap: ' (máx. 2 por usar la pista)', campaignDone: '🏆 ¡Campaña completada!', back: 'Volver al mapa',
+  victorySeal: 'Hispania conquistada', won: '¡Has conquistado {name}!', survivors: 'Soldados en pie: {n} · +{st} ⭐', hintCap: ' (máx. 2 por usar la pista)', campaignDone: '🏆 ¡Campaña completada!', back: 'Volver al mapa',
   lost: 'Tu ejército ha sido derrotado', resists: '{name} resiste. ¡Repasa y vuelve a intentarlo!'
  },
  en: {
-  title: 'World Conquest', beta: 'beta', menu: '☰ Menu', pick: 'Choose your campaign',
+  title: 'World Conquest', beta: 'beta', menu: 'Menu', pick: 'Choose your campaign',
   how: 'How to play: start with one territory. Attack the neighbours glowing red. Each attack is a quiz duel: get 3 answers right before the enemy scores 3 and the territory is yours.',
   conquered: '{n} / {total} conquered', start: 'Start', cont: 'Continue', reset: 'Restart', confirmReset: 'Erase your progress in this campaign?',
   land: ' (land)', sea: ' (sea)', from: 'From ', chooseCountry: 'Choose your country', targets: 'Territories to attack', allDone: '🏆 You have conquered everything!',

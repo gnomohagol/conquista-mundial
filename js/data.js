@@ -198,7 +198,7 @@ const DATA = {
    id:'britanico', titulo:'Imperio Británico', icono:'👑', color:'#5a2a7a',
    desc:'Hacia 1920: «el imperio en el que nunca se pone el sol».',
    home:{id:'Reino Unido', name:'Reino Unido (Londres)', lat:51.5, lon:-0.1, icon:F('GB')}, reach:0,
-   territorios:BR, vista:{lon:[-130,180], lat:[-50,65]}, r:14,
+   territorios:BR, vista:{lon:[-130,180], lat:[-50,75]}, r:14,
    campos:[
      {k:'cap', t:'¿Cuál es la capital de {name}?'},
      {k:'cur', t:'¿Qué moneda usa hoy {name}?'}],
@@ -209,7 +209,7 @@ const DATA = {
    id:'espanol', titulo:'Imperio Español', icono:'🏰', color:'#a8741a',
    desc:'Siglos XVI y XVII: «donde nunca se pone el sol».',
    home:{id:'España', name:'España (Madrid)', lat:40.4, lon:-3.7, icon:F('ES')}, reach:0,
-   territorios:SP, vista:{lon:[-110,130], lat:[-45,57]}, r:13,
+   territorios:SP, vista:{lon:[-110,130], lat:[-57,57]}, r:13,
    campos:[
      {k:'cap', t:'¿Cuál es la capital actual de {name}?'},
      {k:'cur', t:'¿Qué moneda usa hoy {name}?'}],

@@ -6,6 +6,7 @@ root = Path(__file__).resolve().parent.parent
 html = (root / 'index.html').read_text().replace('<head>', '<head><base href="../">', 1)
 html = html.replace('<script src="js/i18n.js"></script>', """
 <script>
+if (location.protocol !== 'file:') { location.replace('index.html'); throw new Error('solo local'); }
 const testLang = new URLSearchParams(location.search).get('lang');
 localStorage.setItem('cm_lang', testLang === 'en' ? 'en' : 'es');
 localStorage.removeItem('cm_save_v1');
