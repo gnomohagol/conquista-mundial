@@ -54,22 +54,22 @@ EU.find(t => t.id === 'IS').facts = [['¿Cómo se llaman los chorros de agua cal
 const RM = [
  ['ES','Hispania',40,-4,'España','Tarraco',[
    ['¿Qué emperador, nacido en Itálica (Hispania), llevó el Imperio a su mayor extensión?','Trajano',['Nerón','Calígula','Augusto']],
-   ['En las minas de Las Médulas (Hispania) los romanos extraían…','Oro',['Sal','Seda','Carbón']],
+   ['En las minas de Las Médulas (Hispania) los romanos extraían…','Oro',['Sal','Seda','Carbón'],'medulas'],
    ['¿Qué otro emperador de origen hispano sucedió a Trajano?','Adriano',['Nerón','Constantino','Vespasiano']]]],
  ['FR','Galia',46.5,2.5,'Francia','Lugdunum (Lyon)',[
    ['¿Quién conquistó la Galia entre el 58 y el 50 a.C.?','Julio César',['Escipión','Pompeyo','Aníbal']],
    ['¿Qué jefe galo resistió a César en Alesia?','Vercingétorix',['Boudica','Arminio','Viriato']],
    ['¿Qué famoso cómic cuenta la resistencia de una aldea gala a Roma?','Astérix',['Tintín','Lucky Luke','Mortadelo']]]],
  ['GB','Britania',52,-1,'Reino Unido','Londinium (Londres)',[
-   ['¿Qué emperador mandó levantar un muro que cruzaba Britania?','Adriano',['Claudio','Nerón','Marco Aurelio']],
+   ['¿Qué emperador mandó levantar un muro que cruzaba Britania?','Adriano',['Claudio','Nerón','Marco Aurelio'],'walls'],
    ['¿Qué reina de los icenos lideró una gran revuelta contra Roma en el 60 d.C.?','Boudica',['Cleopatra','Zenobia','Dido']],
-   ['¿Qué emperador inició la conquista de Britania en el año 43?','Claudio',['Adriano','Trajano','Nerón']]]],
+   ['¿Qué emperador inició la conquista de Britania en el año 43?','Claudio',['Adriano','Trajano','Nerón'],'invasion']]],
  ['DE','Germania',51,7,'Alemania','Colonia Agrippina (Colonia)',[
    ['¿Qué batalla del año 9 d.C. aniquiló tres legiones romanas?','Teutoburgo',['Cannas','Accio','Zama']],
    ['¿Qué jefe germano lideró esa victoria?','Arminio',['Atila','Vercingétorix','Alarico']],
    ['¿Qué río era la frontera natural del Imperio en Germania?','El Rin',['El Tíber','El Nilo','El Ebro']]]],
  ['RO','Dacia',45.8,24,'Rumanía','Sarmizegetusa',[
-   ['¿Qué emperador conquistó Dacia (años 101-106)?','Trajano',['Tiberio','Nerón','Augusto']],
+   ['¿Qué emperador conquistó Dacia (años 101-106)?','Trajano',['Tiberio','Nerón','Augusto'],'conquest'],
    ['¿Qué monumento de Roma narra en espiral la conquista de Dacia?','La Columna de Trajano',['El Coliseo','El Panteón','El Arco de Tito']],
    ['¿Qué lengua actual desciende del latín hablado en Dacia?','Rumano',['Húngaro','Polaco','Búlgaro']]]],
  ['GR','Acaya (Grecia)',38,22.5,'Grecia','Corinto',[
@@ -89,6 +89,53 @@ const RM = [
    ['¿Qué guerras enfrentaron a Roma y Cartago?','Las Guerras Púnicas',['Las Guerras Médicas','Las Guerras Galas','Las Guerras Dácicas']],
    ['¿Quién destruyó Cartago en el 146 a.C.?','Escipión Emiliano',['Aníbal','Pompeyo','Julio César']]]],
 ].map(([code,name,lat,lon,mod,city,facts]) => ({id:name, name, lat, lon, icon:F(code), mod, city, facts}));
+
+// Preguntas de la expedición, añadidas al final para mantener los ids guardados.
+RM.find(t => t.id === "Hispania").facts.push(
+  ["¿En qué ciudad se conserva el acueducto romano de dos pisos de arcos?", "Segovia", ["Mérida", "Tarragona", "Cádiz", "Barcelona"], "segovia"],
+  ["¿Qué nombre romano recibió la actual Mérida?", "Augusta Emerita", ["Tarraco", "Gades", "Caesaraugusta"], "merida-name"],
+  ["¿Con qué emperador se fundó la colonia de veteranos de Mérida?", "Augusto", ["Claudio", "Trajano", "Adriano"], "merida-founder"],
+  ["¿Qué ciudad actual está en el extremo sur del recorrido de la Vía Augusta?", "Cádiz", ["Tarragona", "Girona", "Barcelona"], "road"],
+  ["¿Qué recinto de la Mérida romana se destinaba a las carreras de carros?", "El circo", ["El teatro", "El foro", "Las termas"], "chariots"],
+  ["¿Qué recurso usaron los romanos para deshacer el terreno en Las Médulas?", "Agua conducida por canales", ["Fuego de hornos", "Arena húmeda", "Aceite calentado"], "medulas"],
+  ["¿Qué escritor y filósofo destaca el Ministerio de Cultura entre los autores de la Hispania romana?", "Séneca", ["Cicerón", "Plinio el Joven", "Tácito"], "literature"],
+);
+RM.find(t => t.id === "Galia").facts.push(
+  ["¿A qué ciudad llevaba agua el acueducto del Pont du Gard?", "Nimes", ["Arlés", "Orange", "Lyon", "Narbona"], "gard-city"],
+  ["¿Para qué se construyó el Pont du Gard?", "Para transportar agua", ["Para embarcar mercancías", "Para defender una muralla", "Para celebrar carreras"], "gard-function"],
+  ["¿Qué río cruza el Pont du Gard?", "El Gardon", ["El Ródano", "El Saona", "El Loira"], "gard-river"],
+  ["¿Qué ciudad de la Provenza conserva un teatro romano célebre por su muro de escena?", "Orange", ["Vienne", "Lyon", "Narbona"], "orange-theatre"],
+  ["¿Sobre qué río se sitúa Arlés?", "El Ródano", ["El Saona", "El Garona", "El Loira"], "arles-river"],
+  ["¿Qué monumento romano de Orange se convirtió en una fortificación medieval?", "El arco triunfal", ["El anfiteatro", "El acueducto", "El circo"], "orange-arch"],
+  ["¿Qué recinto de Arlés se construyó en la ladera para que el público viera las representaciones?", "El teatro", ["El circo", "El foro", "Las termas"], "arles-theatre"],
+);
+RM.find(t => t.id === "Britania").facts.push(
+  ["¿Qué canal separaba el sur de Britania de las provincias romanas de la Galia?", "Canal de la Mancha", ["Canal de Bristol", "Canal del Norte", "Canal de San Jorge"], "channel"],
+  ["¿Qué ocurrió primero?", "La invasión de Claudio", ["La revuelta de Boudica", "La construcción del muro de Adriano", "La construcción del muro de Antonino"], "invasion"],
+  ["¿Qué muro romano queda más al norte?", "El muro de Antonino", ["El muro de Adriano", "La muralla de Londinium", "La muralla de Verulamium"], "walls"],
+  ["¿En qué año ordenó Adriano construir su muro en Britania?", "122 d. C.", ["43 d. C.", "60 d. C.", "208 d. C."], "walls"],
+  ["¿Qué gobernante dirigió una campaña al norte del muro de Antonino a partir del 208 d. C.?", "Septimio Severo", ["Claudio", "Nerón", "Trajano", "Constantino"], "severus"],
+  ["¿Qué nombre recibe la antigua línea de fuertes entre Corbridge y Carlisle que precedió al muro de Adriano?", "Stanegate", ["Vía Augusta", "Vía Apia", "Vía Egnatia"], "stanegate"],
+  ["¿Qué fuerte romano se conoce hoy como Chesterholm?", "Vindolanda", ["Banna", "Segedunum", "Cilurnum"], "vindolanda"],
+);
+RM.find(t => t.id === "Germania").facts.push(
+  ["¿Cuál de estos ríos pasa por la antigua colonia romana de Tréveris?", "El Mosela", ["El Meno", "El Neckar", "El Weser", "El Rin"], "trier-river"],
+  ["¿Qué puerta romana de Tréveris destaca por sus dos torres semicirculares?", "Porta Nigra", ["Porta Maggiore", "Puerta de Marte", "Puerta de Augusto"], "trier-gate"],
+  ["¿En qué siglo nació Tréveris como colonia romana?", "Siglo I d. C.", ["Siglo III d. C.", "Siglo IV d. C.", "Siglo V d. C."], "trier-founding"],
+  ["¿Qué emperador da nombre al periodo en que se levantaron las Termas Imperiales y el Aula Palatina de Tréveris?", "Constantino", ["Claudio", "Nerón", "Adriano"], "trier-constantine"],
+  ["¿Cuál era la función original del Aula Palatina de Tréveris?", "Sala de audiencias imperiales", ["Mercado cubierto", "Anfiteatro", "Muelle"], "trier-aula"],
+  ["¿Qué construcción de Tréveris permitía cruzar el Mosela?", "Un puente", ["Un anfiteatro", "Una basílica", "Unas termas"], "trier-crossing"],
+  ["¿Qué función comercial cumplía la colonia de Tréveris para las fortalezas del Rin?", "Las abastecía", ["Fabricaba vidrio para Egipto", "Organizaba sus elecciones", "Acuñaba su propia moneda para Britania"], "trier-trade"],
+);
+RM.find(t => t.id === "Dacia").facts.push(
+  ["¿Cómo se llama el conjunto montañoso donde están las seis fortalezas dacias inscritas por la UNESCO?", "Montes de Orăștie", ["Montes Ródope", "Montes Pindo", "Montes Tatras"], "fortresses"],
+  ["¿Cuál de estos yacimientos fue la capital del reino dacio?", "Sarmizegetusa Regia", ["Ulpia Traiana Sarmizegetusa", "Palmira", "Lugdunum"], "capital"],
+  ["¿Cuántas fortificaciones forman el conjunto dacio inscrito en los montes de Orăștie?", "Seis", ["Cuatro", "Ocho", "Diez"], "fortresses"],
+  ["¿Qué rey dacio gobernaba en el siglo I a. C., antes de la conquista romana?", "Burebista", ["Decebalo", "Arminio", "Vercingétorix", "Aníbal"], "burebista"],
+  ["¿En qué siglo se estableció la frontera de la provincia romana de Dacia?", "Siglo II d. C.", ["Siglo I a. C.", "Siglo I d. C.", "Siglo III d. C."], "conquest"],
+  ["¿Qué elementos naturales aprovechaban los romanos al trazar la frontera de Dacia?", "Montañas y ríos", ["Desiertos y oasis", "Dunas y acantilados marinos", "Fiordos e islas oceánicas"], "frontier-terrain"],
+  ["¿Hasta qué siglo sobrevivió la frontera de la provincia romana de Dacia?", "Siglo III d. C.", ["Siglo I d. C.", "Siglo V d. C.", "Siglo VII d. C."], "frontier-end"],
+);
 
 // ---------- IMPERIO BRITÁNICO (hacia 1920) ----------
 const BR = [

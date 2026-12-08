@@ -54,8 +54,7 @@ for (const scn of Object.values(DATA)) for (const t of scn.territorios) for (let
       err(`${scn.id}/${t.name} se delata: ${q.t} -> ${q.opts[q.ans]}`); k = 20;
     }
   }
-  const deck = mazo(scn, t, GEO[scn.id].borders), pos = deck.findIndex(q => q.map);
-  if (pos < 0 || pos > 2) err(`${t.name}: la pregunta de mapa no sale al principio`);
+
 }
 // ids de pregunta: únicos, iguales en los dos idiomas y recuperables
 for (const scn of Object.values(DATA)) for (const t of scn.territorios) {
@@ -67,4 +66,18 @@ for (const scn of Object.values(DATA)) for (const t of scn.territorios) {
 // contraataque: se arriesga el último vecino conquistado, nunca el de partida
 const g0 = { adj: [[1, 2], [0, 2], [0, 1]] };
 if (origenAtaque(g0, new Set([0]), 2) !== null || origenAtaque(g0, new Set([0, 1]), 2) !== 1 || origenAtaque(g0, new Set([1, 0]), 2) !== 0) err('origenAtaque');
+for (const name of ['Hispania', 'Galia', 'Britania', 'Germania', 'Dacia']) {
+  const t = DATA.roma.territorios.find(t => t.id === name);
+  const borders = GEO.roma.borders;
+  const history = [];
+  const bank = preguntas(DATA.roma, t, borders);
+  if (bank.length < 12 || bank.length > 15) err(name + ': tamaño del banco');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ids = mazo(DATA.roma, t, borders, history).slice(0, 4).map(q => q.id);
+    if (ids.length !== 4 || ids.some(id => history.includes(id))) err(name + ': repetición antes de agotar nuevas');
+    history.push(...ids);
+  }
+  const answered = history.slice(-2);
+  if (mazo(DATA.roma, t, borders, history, answered).some(q => answered.includes(q.id))) err(name + ': preguntas respondidas al retomar');
+}
 console.log(errores ? errores + ' errores' : 'TODO OK'); process.exit(errores ? 1 : 0);

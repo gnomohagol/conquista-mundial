@@ -512,6 +512,159 @@ Fernando el Católico|Ferdinand the Catholic
 Alfonso XIII|Alfonso XIII
 ¿En qué año volvió Portugal a ser independiente de la Monarquía hispánica?|In which year did Portugal regain independence from the Spanish Monarchy?
 ¿Qué navegante portugués llegó a la India por mar en 1498?|Which Portuguese navigator reached India by sea in 1498?
+¿En qué ciudad se conserva el acueducto romano de dos pisos de arcos?|Which city is home to the Roman aqueduct with two tiers of arches?
+Segovia|Segovia
+Mérida|Mérida
+Tarragona|Tarragona
+Cádiz|Cádiz
+¿Qué nombre romano recibió la actual Mérida?|What was the Roman name of modern Mérida?
+Augusta Emerita|Augusta Emerita
+Tarraco|Tarraco
+Gades|Gades
+Caesaraugusta|Caesaraugusta
+¿Con qué emperador se fundó la colonia de veteranos de Mérida?|Under which emperor was the veterans' colony at Mérida founded?
+Augusto|Augustus
+Claudio|Claudius
+Trajano|Trajan
+Adriano|Hadrian
+¿Qué ciudad actual está en el extremo sur del recorrido de la Vía Augusta?|Which present-day city lies at the southern end of the Via Augusta?
+Girona|Girona
+Barcelona|Barcelona
+¿Qué recinto de la Mérida romana se destinaba a las carreras de carros?|Which venue in Roman Mérida was used for chariot racing?
+El circo|The circus
+El teatro|The theatre
+El foro|The forum
+Las termas|The baths
+¿Qué recurso usaron los romanos para deshacer el terreno en Las Médulas?|What did the Romans use to break up the terrain at Las Médulas?
+Agua conducida por canales|Water channelled through canals
+Fuego de hornos|Fire from kilns
+Arena húmeda|Wet sand
+Aceite calentado|Heated oil
+¿Qué escritor y filósofo destaca el Ministerio de Cultura entre los autores de la Hispania romana?|Which philosopher and writer does Spain's culture ministry highlight among the authors of Roman Hispania?
+Séneca|Seneca
+Cicerón|Cicero
+Plinio el Joven|Pliny the Younger
+Tácito|Tacitus
+¿A qué ciudad llevaba agua el acueducto del Pont du Gard?|Which city did the Pont du Gard aqueduct supply with water?
+Nimes|Nîmes
+Arlés|Arles
+Orange|Orange
+Lyon|Lyon
+¿Para qué se construyó el Pont du Gard?|Why was the Pont du Gard built?
+Para transportar agua|To carry water
+Para embarcar mercancías|To load cargo
+Para defender una muralla|To defend a wall
+Para celebrar carreras|To hold races
+¿Qué río cruza el Pont du Gard?|Which river does the Pont du Gard cross?
+El Gardon|The Gardon
+El Ródano|The Rhône
+El Saona|The Saône
+El Loira|The Loire
+¿Qué ciudad de la Provenza conserva un teatro romano célebre por su muro de escena?|Which town in Provence has a Roman theatre famous for its stage wall?
+Vienne|Vienne
+Narbona|Narbonne
+¿Sobre qué río se sitúa Arlés?|On which river does Arles stand?
+El Garona|The Garonne
+¿Qué monumento romano de Orange se convirtió en una fortificación medieval?|Which Roman monument in Orange was turned into a medieval fortification?
+El arco triunfal|The triumphal arch
+El anfiteatro|The amphitheatre
+El acueducto|The aqueduct
+¿Qué recinto de Arlés se construyó en la ladera para que el público viera las representaciones?|Which venue in Arles was built against a slope for audiences to watch plays?
+¿Qué canal separaba el sur de Britania de las provincias romanas de la Galia?|Which channel separated southern Britannia from the Roman provinces in Gaul?
+Canal de la Mancha|English Channel
+Canal de Bristol|Bristol Channel
+Canal del Norte|North Channel
+Canal de San Jorge|St George's Channel
+¿Qué ocurrió primero?|Which happened first?
+La invasión de Claudio|Claudius's invasion
+La revuelta de Boudica|Boudica's revolt
+La construcción del muro de Adriano|The building of Hadrian's Wall
+La construcción del muro de Antonino|The building of the Antonine Wall
+¿Qué muro romano queda más al norte?|Which Roman wall lies farther north?
+El muro de Antonino|The Antonine Wall
+El muro de Adriano|Hadrian's Wall
+La muralla de Londinium|The wall of Londinium
+La muralla de Verulamium|The wall of Verulamium
+¿En qué año ordenó Adriano construir su muro en Britania?|In what year did Hadrian order the wall in Britannia to be built?
+122 d. C.|AD 122
+43 d. C.|AD 43
+60 d. C.|AD 60
+208 d. C.|AD 208
+¿Qué gobernante dirigió una campaña al norte del muro de Antonino a partir del 208 d. C.?|Which ruler led a campaign north of the Antonine Wall from AD 208?
+Septimio Severo|Septimius Severus
+Nerón|Nero
+¿Qué nombre recibe la antigua línea de fuertes entre Corbridge y Carlisle que precedió al muro de Adriano?|What is the name of the early line of forts between Corbridge and Carlisle that preceded Hadrian's Wall?
+Stanegate|Stanegate
+Vía Augusta|Via Augusta
+Vía Apia|Appian Way
+Vía Egnatia|Via Egnatia
+¿Qué fuerte romano se conoce hoy como Chesterholm?|Which Roman fort is now known as Chesterholm?
+Vindolanda|Vindolanda
+Banna|Banna
+Segedunum|Segedunum
+Cilurnum|Cilurnum
+¿Cuál de estos ríos pasa por la antigua colonia romana de Tréveris?|Which of these rivers flows through the Roman colony of Trier?
+El Mosela|The Moselle
+El Meno|The Main
+El Neckar|The Neckar
+El Weser|The Weser
+¿Qué puerta romana de Tréveris destaca por sus dos torres semicirculares?|Which Roman gate in Trier is known for its two semicircular towers?
+Porta Nigra|Porta Nigra
+Porta Maggiore|Porta Maggiore
+Puerta de Marte|Porte de Mars
+Puerta de Augusto|Gate of Augustus
+¿En qué siglo nació Tréveris como colonia romana?|In which century was Trier established as a Roman colony?
+Siglo I d. C.|1st century AD
+Siglo III d. C.|3rd century AD
+Siglo IV d. C.|4th century AD
+Siglo V d. C.|5th century AD
+¿Qué emperador da nombre al periodo en que se levantaron las Termas Imperiales y el Aula Palatina de Tréveris?|Which emperor gives his name to the period when the Imperial Baths and Aula Palatina at Trier were built?
+Constantino|Constantine
+¿Cuál era la función original del Aula Palatina de Tréveris?|What was the original purpose of the Aula Palatina in Trier?
+Sala de audiencias imperiales|Imperial audience hall
+Mercado cubierto|Indoor market
+Anfiteatro|Amphitheatre
+Muelle|Wharf
+¿Qué construcción de Tréveris permitía cruzar el Mosela?|Which structure in Trier made it possible to cross the Moselle?
+Un puente|A bridge
+Un anfiteatro|An amphitheatre
+Una basílica|A basilica
+Unas termas|Baths
+¿Qué función comercial cumplía la colonia de Tréveris para las fortalezas del Rin?|What commercial role did Trier play for the forts on the Rhine?
+Las abastecía|It supplied them
+Fabricaba vidrio para Egipto|It made glass for Egypt
+Organizaba sus elecciones|It organised their elections
+Acuñaba su propia moneda para Britania|It minted its own currency for Britain
+¿Cómo se llama el conjunto montañoso donde están las seis fortalezas dacias inscritas por la UNESCO?|Which mountains contain the six Dacian fortresses listed by UNESCO?
+Montes de Orăștie|Orăștie Mountains
+Montes Ródope|Rhodope Mountains
+Montes Pindo|Pindus Mountains
+Montes Tatras|Tatra Mountains
+¿Cuál de estos yacimientos fue la capital del reino dacio?|Which of these sites was the capital of the Dacian kingdom?
+Sarmizegetusa Regia|Sarmizegetusa Regia
+Ulpia Traiana Sarmizegetusa|Ulpia Traiana Sarmizegetusa
+Palmira|Palmyra
+Lugdunum|Lugdunum
+¿Cuántas fortificaciones forman el conjunto dacio inscrito en los montes de Orăștie?|How many forts make up the listed Dacian site in the Orăștie Mountains?
+Seis|Six
+Cuatro|Four
+Ocho|Eight
+Diez|Ten
+¿Qué rey dacio gobernaba en el siglo I a. C., antes de la conquista romana?|Which Dacian king reigned in the 1st century BC, before the Roman conquest?
+Burebista|Burebista
+Decebalo|Decebalus
+Arminio|Arminius
+Vercingétorix|Vercingetorix
+¿En qué siglo se estableció la frontera de la provincia romana de Dacia?|In which century was the frontier of Roman Dacia established?
+Siglo II d. C.|2nd century AD
+Siglo I a. C.|1st century BC
+¿Qué elementos naturales aprovechaban los romanos al trazar la frontera de Dacia?|Which natural features did the Romans use for the frontier of Dacia?
+Montañas y ríos|Mountains and rivers
+Desiertos y oasis|Deserts and oases
+Dunas y acantilados marinos|Dunes and sea cliffs
+Fiordos e islas oceánicas|Fjords and oceanic islands
+¿Hasta qué siglo sobrevivió la frontera de la provincia romana de Dacia?|Until which century did the frontier of Roman Dacia survive?
+Siglo VII d. C.|7th century AD
 `;
 // Iguales en los dos idiomas
 const EN_SAME = `Peso|Yen|Madrid|Euro|Flamenco|Portugal|Escudo|Fado|Lira|Reichsmark|Oktoberfest|Austria|Bratislava|Budapest|Bulgaria|Hygge|Oslo|Helsinki|Sauna|Estonia|Tallin|Riga|Lats|Litas|Zagreb|Serbia|Sarajevo|Montenegro|Podgorica|Albania|Tirana|Lek|Minsk|Malta|Nicosia|Andorra|Andorra la Vella|Ostia|Hispania|Tarraco|Lugdunum (Lyon)|Lucky Luke|Boudica|Cleopatra|Zenobia|Dido|Zama|Dacia|Sarmizegetusa|Petra|Toronto|Bombay|India|Gandhi|Churchill|Mandela|Agra|Ottawa|Victoria|Australia|Canberra|Uluru|Gibraltar|Machu Picchu|Kilimanjaro|Pretoria|Rand|Nelson Mandela|Nkrumah|Kenyatta|Everest|Wellington|Haka|Tango|Hula|Inuit|Jamaica|Kingston|Reggae|Salsa|Samba|Bob Marley|Elvis Presley|Louis Armstrong|Carlos Gardel|Usain Bolt|Carl Lewis|Jesse Owens|Mo Farah|Hong Kong|1997|1949|1984|2008|Nairobi|Tuareg|Mont Blanc|Aconcagua|Alpacas|Asia|Barcelona|São Paulo|Hernán Cortés|Pizarro|Tenochtitlan|Tikal|Cartagena|Lima|Sol|Francisco Pizarro|Cortés|Balboa|Valdivia|Colombia|Bogotá|El Dorado|Shangri-La|Cartagena de Indias|Chile|Santiago|Pedro de Valdivia|Argentina|Buenos Aires|Pedro de Mendoza|Cuba|1898|1810|1492|1931|Manila|Elcano|1640|1580|1700|Vasco da Gama|Melbourne|Brisbane|Perth|Acapulco|Veracruz|Cancún|Tampico`;
@@ -526,7 +679,7 @@ function traducirDatos(data, missing) {
   const terr = (t) => {
     const o = { ...t };
     for (const k of ['name', 'cap', 'cur', 'cur100', 'trad', 'lang', 'mod', 'city']) if (o[k] != null) o[k] = tr(o[k]);
-    if (o.facts) o.facts = o.facts.map(([q, a, w]) => [tr(q), tr(a), w.map(tr)]);
+    if (o.facts) o.facts = o.facts.map(([q, a, w, topic]) => [tr(q), tr(a), w.map(tr), topic]);
     return o;
   };
   const out = {};

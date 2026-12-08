@@ -113,7 +113,9 @@ function preguntas(scn, t, borders = []) {
   }
   const mapa = preguntaMapa(scn, t, pon('map'));
   if (mapa) qs.push({ ...mapa, k: 'map' });
-  (t.facts || []).forEach(([q, a, w], n) => qs.push(mk(q, a, w, { k: 'f' + n })));
+  (t.facts || []).forEach(([q, a, w, topic], n) => {
+    qs.push(mk(q, a, distractores(a, w), { k: 'f' + n, topic }));
+  });
   // id estable e independiente del idioma (los datos curiosos van por posición: añadir al final)
   return qs.map(q => ({ ...q, id: t.id + ':' + q.k }));
 }
@@ -124,12 +126,31 @@ function preguntaPorId(scn, id, borders) {
   return t ? preguntas(scn, t, borders).find(q => q.id === id) : undefined;
 }
 
-// Batalla: sacar n preguntas distintas, mezclando tipos
-// la pregunta de mapa sale siempre entre las tres primeras
-function mazo(scn, t, borders) {
-  const deck = shuffle(preguntas(scn, t, borders)), k = deck.findIndex(q => q.map);
-  if (k >= 0) deck.splice(Math.floor(Math.random() * 3), 0, ...deck.splice(k, 1));
-  return deck;
+// Preguntas nuevas primero; después, las que llevan más tiempo sin aparecer.
+// Dentro de cada grupo, se retrasa una segunda pregunta que pide el mismo dato.
+function mazo(scn, t, borders, history = [], answered = []) {
+  const age = new Map(history.map((id, i) => [id, i]));
+  const deck = shuffle(preguntas(scn, t, borders));
+  const recentFacts = new Set();
+  const keys = q => [q.topic, q.flags || q.map ? undefined : q.opts[q.ans]].filter(Boolean);
+  for (const q of deck) if (answered.includes(q.id)) keys(q).forEach(key => recentFacts.add(key));
+  const fresh = deck.filter(q => !age.has(q.id));
+  const seen = deck.filter(q => age.has(q.id)).sort((a, b) => age.get(a.id) - age.get(b.id));
+  const ordered = [];
+  for (const tier of [fresh, seen]) {
+    const deferred = [];
+    for (const q of tier) {
+      if (answered.includes(q.id)) continue;
+      const facts = keys(q);
+      if (facts.some(key => recentFacts.has(key))) deferred.push(q);
+      else {
+        facts.forEach(key => recentFacts.add(key));
+        ordered.push(q);
+      }
+    }
+    ordered.push(...deferred);
+  }
+  return ordered;
 }
 
 if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, preguntaPorId, mazo, proyectar, origenAtaque, origenRuta };

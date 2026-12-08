@@ -124,7 +124,7 @@ Para ampliar el catálogo, fijar primero la fecha y el bando de cada escena. Man
 
 ## Preguntas y contraataque (08/12, pedido por el usuario)
 - **No regalar la respuesta.** El marcador del combate ya no muestra la bandera del defensor y se quitaron «¿De qué país es esta bandera?» y «… es la capital de…» (la respuesta era el país atacado). Los campos que se adivinan por el nombre van en `DATA.<campaña>.obvias`; `test.js` falla si aparece uno nuevo.
-- Preguntas generadas: bandera y frontera (solo Europa, fronteras de `GEO`) y «Señala X en el mapa» (todas las campañas; cuatro marcas A–D; sale siempre entre las tres primeras).
+- Preguntas generadas: bandera y frontera (solo Europa, fronteras de `GEO`) y «Señala X en el mapa» (todas las campañas; cuatro marcas A–D; el orden varía con el historial).
 - **Contraataque:** se ataca desde el último territorio conquistado vecino del objetivo; si se pierde el combate, ese territorio vuelve al enemigo, salvo que sea el de partida (`origenAtaque` en `logic.js`). La lista y el combate avisan antes.
 
 ## Revisión de ChatGPT · 8 de diciembre de 2026
@@ -170,6 +170,12 @@ La portada de atlas y las fichas de arena (sus puntos 3 y 4) después; las ficha
 - El combate se guarda en `save[id].battle` y se retoma con las mismas vidas y pregunta, tanto al recargar como al salir al menú.
 - Teclas 1–4 para responder (A–D también en el mapa).
 
+## Variedad de preguntas y reintentos
+
+- La Expedición romana y la campaña larga comparten **13 preguntas por territorio** en Hispania, Galia, Britania, Germania y Dacia. Las 35 nuevas se añadieron al final de las existentes para mantener sus identificadores. Hay preguntas de cronología, monumentos, geografía y función de los edificios. Algunas extraen tres distractores de una lista más amplia.
+- Cada combate guarda las preguntas que el jugador ha visto. El siguiente intento prioriza las inéditas y, al agotar el banco, recupera las menos recientes. Las preguntas con la misma respuesta o el mismo tema se espacian dentro de ese orden. Las de mapa salen mezcladas con las demás. El historial y la práctica de fallos funcionan con los mismos identificadores en ambos idiomas.
+- Fuentes del lote. [Hispania romana, Ministerio de Cultura](https://www.cultura.gob.es/en/cultura/areas/patrimonio/mc/patrimoniomundial/bienes-declarados/recorrido-historico.html), [Mérida](https://whc.unesco.org/en/list/664/), [Pont du Gard](https://whc.unesco.org/en/list/344/), [Arlés](https://whc.unesco.org/en/list/164/), [Orange](https://whc.unesco.org/en/list/163/), [Britania romana](https://www.english-heritage.org.uk/learn/story-of-england/romans/introduction), [muro de Antonino](https://www.antoninewall.org/education-and-research/history-and-chronology-of-the-wall), [Tréveris](https://whc.unesco.org/en/list/367/), [fortalezas dacias](https://whc.unesco.org/en/list/906/) y [frontera romana de Dacia](https://whc.unesco.org/en/list/1718/).
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -198,3 +204,4 @@ La portada de atlas y las fichas de arena (sus puntos 3 y 4) después; las ficha
 - 2026-12-08 · Claude · Datos dudosos contrastados con búsquedas web (monedas hacia 1926 e historia de los imperios). Chipre usaba la libra chipriota y no la esterlina: se quita esa pregunta (el nombre la delataba). Precisados los enunciados de Kilimanjaro, Felipe II en Portugal y el nombre de Filipinas. No es una verificación dato por dato: capitales, monedas actuales, tradiciones y datos muy conocidos no se han buscado uno a uno.
 - 2026-12-08 · ChatGPT · Revisados los ajustes de Chromebook y las correcciones de preguntas. Propuestas de práctica, continuidad bilingüe del repaso, portada de atlas y fichas de las arenas.
 - 2026-12-08 · Claude · Práctica de fallos en las cinco campañas (arregla el repaso al cambiar de idioma), combate que se retoma y teclas 1–4. Pruebas de datos y de Chrome en español e inglés; recorrido a 1280×600.
+- 2026-12-08 · ChatGPT · 35 preguntas bilingües nuevas y rotación por historial. Se mantienen los identificadores de Claude, la práctica y la reanudación. Pruebas de tres intentos de cuatro preguntas sin repeticiones en los cinco territorios de la expedición.

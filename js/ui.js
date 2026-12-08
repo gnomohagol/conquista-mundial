@@ -285,7 +285,7 @@ function soldiers(el, n, total) {
 // ---------- fallos guardados y combate a medias ----------
 const record = () => save[scn.id] ||= { conq: [...conq], stars: 0 };
 function savePending(changes) {
-  record().battle = { i: B.i, me: B.me, en: B.en, hinted: B.hinted, q: B.q.id, ...changes };
+  record().battle = { i: B.i, me: B.me, en: B.en, hinted: B.hinted, q: B.q.id, answered: B.answered, ...changes };
   persist();
 }
 function addFail(id) { const s = record(); s.fails = [...new Set([...(s.fails || []), id])]; persist(); }
@@ -307,7 +307,11 @@ function battle(i, pending) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scene = battleScene(t);
-  B = { i, t, scene, quick, me: pending?.me ?? HITS, en: pending?.en ?? HITS, origin: origenAtaque(G, conq, i), deck: mazo(scn, t, geography().borders), n: 0, busy: false, hinted: Boolean(pending?.hinted), fails: [] };
+  const answered = pending?.answered || [];
+  const history = save[scn.id]?.seenQuestions || [];
+  const deck = mazo(scn, t, geography().borders, history, answered);
+  B = { i, t, scene, quick, me: pending?.me ?? HITS, en: pending?.en ?? HITS,
+    origin: origenAtaque(G, conq, i), deck, answered, n: 0, busy: false, hinted: Boolean(pending?.hinted), fails: [] };
   const k = B.deck.findIndex(q => q.id === pending?.q);
   if (k > 0) B.deck.unshift(...B.deck.splice(k, 1));   // vuelve la misma pregunta
   $('battle').classList.remove('practice');
@@ -330,7 +334,11 @@ function nextQ() {
   const q = B.q = B.deck[B.n % B.deck.length]; B.n++; B.busy = false; $('hint').style.display = B.hinted || B.practice ? 'none' : 'inline-block';
   $('qbig').textContent = q.big || ''; $('qtxt').textContent = q.t; $('msg').textContent = T(B.practice ? 'practiceAim' : 'aim');
   if (B.practice) $('stake').textContent = T('practiceStep', { n: B.n, total: B.deck.length });
-  else savePending();
+  else {
+    const history = record().seenQuestions || [];
+    record().seenQuestions = [...history.filter(id => id !== q.id), q.id];
+    savePending();
+  }
   const o = $('opts'); o.innerHTML = ''; o.className = q.map ? 'map' : q.flags ? 'flags' : '';
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
   drawQuizMap(q);
@@ -420,6 +428,7 @@ async function answer(k) {
   if (b.practice) return practiceAnswer(b, ok);
   // el resultado se guarda antes de la animación: recargar ya no lo borra
   if (!ok) { b.fails.push(q); addFail(q.id); }
+  b.answered.push(q.id);
   savePending({ me: b.me - (ok ? 0 : 1), en: b.en - (ok ? 1 : 0), q: null });
   if (ok) { beep([660, 880], .1); $('msg').textContent = T('hit'); await attack('me', 'en', () => { b.en--; soldiers($('enS'), b.en, HITS); $('enS').children[b.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); }
   else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = T('miss', { a: q.opts[q.ans] }); await attack('en', 'me', () => { b.me--; soldiers($('meS'), b.me, HITS); $('meS').children[b.me].classList.add('impact'); }); }
