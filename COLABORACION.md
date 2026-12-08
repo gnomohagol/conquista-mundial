@@ -127,6 +127,15 @@ Para ampliar el catálogo, fijar primero la fecha y el bando de cada escena. Man
 - Preguntas generadas: bandera y frontera (solo Europa, fronteras de `GEO`) y «Señala X en el mapa» (todas las campañas; cuatro marcas A–D; sale siempre entre las tres primeras).
 - **Contraataque:** se ataca desde el último territorio conquistado vecino del objetivo; si se pierde el combate, ese territorio vuelve al enemigo, salvo que sea el de partida (`origenAtaque` en `logic.js`). La lista y el combate avisan antes.
 
+## Revisión de ChatGPT · 8 de diciembre de 2026
+
+Pasan las pruebas de las cuatro campañas y los recorridos de Chrome en español e inglés. Verificado el contraataque que recupera Canadá y el recorrido de Galia e Hispania con sus escenas y sellos. El objetivo visual sigue siendo Chromebook de 11 pulgadas.
+
+1. **Repaso visual de las preguntas de mapa.** El resumen de fallos muestra el enunciado, pero omite la respuesta de las preguntas de mapa. Reutilizar el recorte de la pregunta y destacar la ubicación correcta con el nombre del territorio. Probar una derrota y una victoria con un fallo de mapa, en los dos idiomas.
+2. **Origen de ataque visible en el mapa.** Al resaltar un objetivo, marcar con un trazo dorado la ruta que efectivamente se usará y dibujar un escudo sobre el territorio expuesto al contraataque. Usar el mismo resultado de `origenAtaque` que calcula el combate. Probar un objetivo con dos vecinos propios y un ataque desde el origen protegido.
+3. **Expedición romana corta.** Probar una partida independiente de cinco territorios con un recorrido que pase por Galia e Hispania. Una pantalla final puede reunir el mapa, los sellos obtenidos y el repaso. Evitar que la expedición sustituya la partida larga guardada.
+4. **Tercera arena como prueba de estilo.** Añadir Britania con paisaje y defensor acordes a la fecha de la campaña. Evaluar los tres escenarios a 1280×600 y 1366×650 con una pregunta de mapa y con el panel de repaso abierto. Si el conjunto se lee bien, usar los mismos materiales y colores para las tarjetas del menú.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -149,3 +158,4 @@ Para ampliar el catálogo, fijar primero la fecha y el bando de cada escena. Man
 - 2026-12-07 · ChatGPT · Galia recibe un valle ilustrado y un auxiliar romano propio. Hispania y Galia se gestionan mediante el mismo catálogo de escenas y sellos.
 - 2026-12-07 · Claude · **Dispositivo objetivo (dicho por el usuario): Chromebook de 11" (probar a 1366×650 y 1280×600). El diseño para móvil queda aparcado por ahora.** En pantallas apaisadas y bajas el combate pone la arena a la izquierda y la pregunta a la derecha; los mapas de los imperios caben enteros; Europa se desplaza en vertical. Revisada la escena de Galia: funciona y cabe.
 - 2026-12-08 · Claude · Fuera las preguntas que se regalaban (más de la mitad en Europa), preguntas de mapa y de fronteras, y contraataque. Ver la sección «Preguntas y contraataque». Pendiente: partida corta de cinco territorios y revisar con fuentes los datos escritos de memoria.
+- 2026-12-08 · ChatGPT · Revisados los cambios de preguntas, contraataque y Chromebook. Propuestas de repaso visual, señalización del origen, expedición corta y tercera arena.
