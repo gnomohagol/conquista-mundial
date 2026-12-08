@@ -11,6 +11,7 @@ const testLang = new URLSearchParams(location.search).get('lang');
 localStorage.setItem('cm_lang', testLang === 'en' ? 'en' : 'es');
 localStorage.removeItem('cm_save_v1');
 localStorage.removeItem('cm_fast');
+localStorage.removeItem('cm_mode');
 sessionStorage.clear();
 </script><script src="js/i18n.js"></script>""")
 html = html.replace('<script src="js/ui.js"></script>',

@@ -30,6 +30,7 @@ fastButton.onclick = () => {
 const expedition = {
   ...DATA.roma,
   id: 'expedicion',
+  base: 'roma',
   icono: '🧭',
   color: '#8a5a2b',
   titulo: T('expedition'),
@@ -38,18 +39,36 @@ const expedition = {
     ['Galia', 'Hispania', 'Britania', 'Germania', 'Dacia'].includes(t.id))
 };
 
-const geography = () => GEO[scn === expedition ? 'roma' : scn.id];
+const geography = () => GEO[scn.base || scn.id];
+
+// ---------- modo de juego ----------
+let mode = localStorage.getItem('cm_mode') === 'duel' ? 'duel' : 'solo';
+const asDuel = c => ({ ...c, id: 'duel:' + c.id, base: c.base || c.id, duel: true });
+const duel = () => save[scn.id].duel;
+const ARMY = ['blue', 'red'], DOT = ['🔵', '🔴'];
+const armyName = p => DOT[p] + ' ' + T(ARMY[p]);
+const targets = () => !scn.duel ? atacables(G, conq) : duel().winner === null ? duelTargets(G, duel()) : new Set();
+// territorio que se pierde si se falla el ataque a i (null: ninguno)
+const riskOf = i => scn.duel ? duelRisk(G, duel(), i) : origenAtaque(G, conq, i);
+document.querySelectorAll('[data-mode]').forEach(b => { b.onclick = () => { mode = b.dataset.mode; localStorage.setItem('cm_mode', mode); showMenu(); }; });
 
 // ---------- menú ----------
 function showMenu() {
   $('menu').style.display = 'block'; $('game').style.display = 'none';
   $('hCamp').textContent = 'Beta ' + VERSION.split(' ')[1]; $('hProg').textContent = ''; $('hStars').textContent = '';
   $('camps').innerHTML = '';
-  for (const c of [...Object.values(DATA), expedition]) {
-    const s = save[c.id], n = s ? s.conq.length - (c.home ? 1 : 0) : 0, tot = c.territorios.length;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  $('how').textContent = T(mode === 'duel' ? 'howDuel' : 'how');
+  for (const base of [...Object.values(DATA), expedition]) {
+    const c = mode === 'duel' ? asDuel(base) : base;
+    const s = save[c.id], n = s && !c.duel ? s.conq.length - (c.home ? 1 : 0) : 0, tot = c.territorios.length;
+    const goal = c.duel ? duelGoal(grafo(c)) : 0, d2 = s?.duel;
+    const score = c.duel ? d2 ? `${DOT[0]} ${d2.sides[0].length} · ${DOT[1]} ${d2.sides[1].length} · ${T('goal', { n: goal })}` : T('goal', { n: goal })
+      : `${T('conquered', { n, total: tot })}${s ? ' · ⭐ ' + s.stars : ''}`;
+    const progress = c.duel ? (d2 ? Math.max(d2.sides[0].length, d2.sides[1].length) / goal : 0) : n / tot;
     const d = document.createElement('div'); d.className = 'camp'; d.style.borderTopColor = c.color;
     d.innerHTML = `<div class="ic">${c.icono}</div><h3>${c.titulo}</h3><p>${c.desc}</p>
-      <div class="bar"><i style="width:${100 * n / tot}%"></i></div><small>${T('conquered', { n, total: tot })}${s ? ' · ⭐ ' + s.stars : ''}</small><br><br>
+      <div class="bar"><i style="width:${100 * progress}%"></i></div><small>${score}</small><br><br>
       <button class="btn">${T(s ? 'cont' : 'start')}</button> ${s ? `<button class="btn" data-r="1">${T('reset')}</button>` : ''}`;
     d.querySelector('.btn').onclick = () => start(c);
     const r = d.querySelector('[data-r]'); if (r) r.onclick = () => { if (confirm(T('confirmReset'))) { delete save[c.id]; persist(); showMenu(); } };
@@ -61,12 +80,14 @@ $('bMenu').onclick = () => { $('battle').style.display = 'none'; showMenu(); };
 // ---------- mapa ----------
 function start(c) {
   scn = c; G = grafo(c);
+  if (c.duel && !save[c.id]) { save[c.id] = { duel: duelNew(c) }; persist(); }
   const s = save[c.id];
-  conq = new Set(s ? s.conq : (c.home ? [0] : []));
+  conq = new Set(c.duel ? s.duel.sides[s.duel.turn] : s ? s.conq : (c.home ? [0] : []));
+  $('game').classList.toggle('duel', Boolean(c.duel));
   $('menu').style.display = 'none'; $('game').style.display = 'grid';
   const narrow = matchMedia('(max-width: 600px)').matches;
   zoom = narrow ? 2.6 : scn.zoom || 1; draw(); centerMap();
-  if (s?.battle && atacables(G, conq).has(s.battle.i)) battle(s.battle.i, s.battle);   // un combate a medias no se esquiva
+  if (s?.battle && targets().has(s.battle.i)) battle(s.battle.i, s.battle);   // un combate a medias no se esquiva
 }
 // con el mapa ampliado, deja a la vista el territorio de partida (o el centro si aún no se ha elegido)
 function centerMap() {
@@ -100,43 +121,57 @@ function draw() {
   const [lo0, lo1] = scn.vista.lon, [la0, la1] = scn.vista.lat, W = 1000;
   const px = (n) => proyectar(scn, n), H = px({ lon: 0, lat: 0 }).H;
   const sv = $('svg'); sv.setAttribute('viewBox', `0 0 ${W} ${H}`); applyZoom();
-  const att = atacables(G, conq), eleccion = conq.size === 0;
+  const att = targets(), eleccion = conq.size === 0;
+  const owner = i => scn.duel ? duel().sides.findIndex(side => side.includes(i)) : -1;
+  const state = i => {
+    if (!scn.duel) return conq.has(i) ? 'mine' : (att.has(i) || eleccion) ? 'att' : 'free';
+    const p = owner(i), a = att.has(i) || (eleccion && p < 0);
+    return (p < 0 ? '' : 'p' + (p + 1) + ' ') + (a ? 'att' : p < 0 ? 'free' : '');
+  };
   let h = '';
   // rejilla suave
   for (let lo = Math.ceil(lo0 / 10) * 10; lo < lo1; lo += 10) { const x = px({ lon: lo, lat: 0 }).x; h += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#ffffff10"/>`; }
   for (let la = Math.ceil(la0 / 10) * 10; la < la1; la += 10) { const y = px({ lon: 0, lat: la }).y; h += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#ffffff10"/>`; }
   const geo = geography();
   h += `<path class="land" d="${geo.land}"/>`;
-  G.N.forEach((n, i) => { const d = geo.regs[n.id]; if (!d) return; const st = conq.has(i) ? 'mine' : (att.has(i) || eleccion) ? 'att' : 'free';
-    h += `<path class="reg ${st}" data-i="${i}" d="${d}"><title>${n.name}</title></path>`; });
+  G.N.forEach((n, i) => { const d = geo.regs[n.id]; if (!d) return; 
+    h += `<path class="reg ${state(i)}" data-i="${i}" d="${d}"><title>${n.name}</title></path>`; });
   G.edges.forEach(([i, j]) => { const a = px(G.N[i]), b = px(G.N[j]); const hot = (conq.has(i) && att.has(j)) || (conq.has(j) && att.has(i));
     const land = isLandRoute(i, j);
     h += `<line data-edge="${Math.min(i,j)}-${Math.max(i,j)}" class="edge${land ? ' land' : ''}${hot ? ' hot' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`; });
-  G.N.forEach((n, i) => { const p = px(n), r = scn.r * 0.62; const mine = conq.has(i), a = att.has(i) || eleccion;
-    h += `<g class="node ${mine ? 'mine' : a ? 'att' : 'free'}" data-i="${i}"><title>${n.name}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
+  G.N.forEach((n, i) => { const p = px(n), r = scn.r * 0.62; 
+    h += `<g class="node ${state(i)}" data-i="${i}"><title>${n.name}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
       <text class="fl" x="${p.x}" y="${p.y + 1}" font-size="${r * 1.3}">${n.icon}</text><text class="nm" x="${p.x}" y="${p.y + r + 12}">${n.name}</text><text class="risk-shield" x="${p.x + r + 4}" y="${p.y - r}">🛡</text></g>`; });
   sv.innerHTML = h;
   const mapTargets = sv.querySelectorAll('.node,.reg');
   mapTargets.forEach(target => target.onclick = () => clickNode(Number(target.dataset.i)));
   const total = G.N.length - (scn.home ? 1 : 0), done = conq.size - (scn.home ? 1 : 0);
   $('hCamp').textContent = scn.icono + ' ' + scn.titulo; $('hProg').textContent = T('conquered', { n: done, total }); $('hStars').textContent = '⭐ ' + stars();
-  drawTerritoryList(eleccion, att, done === total, mapTargets);
+  if (scn.duel) {
+    const d = duel();
+    $('hProg').textContent = d.winner === null ? T('turn', { army: armyName(d.turn) }) : T('wins', { army: armyName(d.winner) });
+    $('hStars').textContent = `${DOT[0]} ${d.sides[0].length} · ${DOT[1]} ${d.sides[1].length} · ${T('goal', { n: duelGoal(G) })}`;
+  }
+  drawTerritoryList(eleccion, att, scn.duel ? duel().winner !== null : done === total, mapTargets);
+  $('albumButton').hidden = Boolean(scn.duel);
   $('expeditionReport').hidden = scn !== expedition || done !== total;
   const pending = failedQuestions().length;
   $('practiceButton').hidden = !pending; $('practiceButton').textContent = T('practice', { n: pending });
 }
 function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
   const panel = $('aBody');
-  $('aTit').textContent = T(choosingOrigin ? 'chooseCountry' : 'targets');
+  const turnName = scn.duel && duel().winner === null ? armyName(duel().turn) + ': ' : '';
+  $('aTit').textContent = turnName + T(choosingOrigin ? 'chooseCountry' : 'targets');
   panel.replaceChildren();
   if (completed) {
     const message = document.createElement('p');
-    message.textContent = T('allDone');
+    message.textContent = scn.duel ? '🏆 ' + T('wins', { army: armyName(duel().winner) }) : T('allDone');
     panel.appendChild(message);
     return;
   }
 
-  const choices = choosingOrigin ? G.N.map((_, i) => i) : [...attackable];
+  const taken = scn.duel ? duel().sides.flat() : [];
+  const choices = choosingOrigin ? G.N.map((_, i) => i).filter(i => !taken.includes(i)) : [...attackable];
   choices.sort((a, b) => G.N[a].name.localeCompare(G.N[b].name, LANG));
   const buttons = new Map();
   for (const i of choices) {
@@ -150,7 +185,7 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
       route.className = 'route-source';
       route.textContent = T('from') + attackOrigins(i);
       label.appendChild(route);
-      const risk = origenAtaque(G, conq, i);
+      const risk = riskOf(i);
       if (risk !== null) {
         const warning = document.createElement('small');
         warning.className = 'route-source risk';
@@ -171,7 +206,7 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
     preview = active ? i : null;
     const targetIndex = active ? Number(i) : null;
     const origin = targetIndex === null ? null : origenRuta(G, conq, targetIndex);
-    const risk = targetIndex === null ? null : origenAtaque(G, conq, targetIndex);
+    const risk = targetIndex === null ? null : riskOf(targetIndex);
     const edge = origin === null ? '' : [origin, targetIndex].sort((a, b) => a - b).join('-');
     $('svg').querySelectorAll('[data-edge]').forEach(line =>
       line.classList.toggle('route-preview', line.dataset.edge === edge));
@@ -197,8 +232,14 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
 }
 
 function clickNode(i) {
-  if (conq.size === 0) { conq.add(i); saveNow(); draw(); centerMap(); beep([523, 659, 784]); return; }
-  if (!atacables(G, conq).has(i)) return;
+  if (conq.size === 0) {
+    if (scn.duel) {
+      if (duel().sides.flat().includes(i)) return;
+      duelChoose(duel(), i); persist(); conq = new Set(duel().sides[duel().turn]);
+    } else { conq.add(i); saveNow(); }
+    draw(); centerMap(); beep([523, 659, 784]); return;
+  }
+  if (!targets().has(i)) return;
   battle(i);
 }
 function saveNow(extraStars = 0) { save[scn.id] = { ...save[scn.id], conq: [...conq], stars: stars() + extraStars }; persist(); }
@@ -210,7 +251,7 @@ const BATTLE_SCENES = {
     Galia: { landscape: 'galia', defender: 'assets/galia-auxiliar.webp', alt: 'gaulDefender' }
   }
 };
-const battleScene = territory => BATTLE_SCENES[scn === expedition ? 'roma' : scn.id]?.[territory.id];
+const battleScene = territory => BATTLE_SCENES[scn.base || scn.id]?.[territory.id];
 
 function victorySeal(territory) {
   const seal = document.createElement('span');
@@ -306,18 +347,26 @@ function failedQuestions() {
 function battle(i, pending) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const scene = battleScene(t);
+  const turn = scn.duel ? duel().turn : 0;
+  const vsRival = scn.duel && duel().sides[1 - turn].includes(i);
+  let scene = battleScene(t);
+  if (vsRival && scene) scene = { landscape: scene.landscape };   // defiende el ejército rival, no el local
+  DIR = turn ? { me: 'rojo', en: 'azul' } : { me: 'azul', en: 'rojo' };
+  $('battle').classList.toggle('red-turn', turn === 1);
+  $('battle').classList.toggle('vs-rival', vsRival);
+  $('battle').classList.toggle('neutral', Boolean(scn.duel) && !vsRival);
   const answered = pending?.answered || [];
   const history = save[scn.id]?.seenQuestions || [];
   const deck = mazo(scn, t, geography().borders, history, answered);
   B = { i, t, scene, quick, me: pending?.me ?? HITS, en: pending?.en ?? HITS,
-    origin: origenAtaque(G, conq, i), deck, answered, n: 0, busy: false, hinted: Boolean(pending?.hinted), fails: [] };
+    origin: riskOf(i), deck, answered, n: 0, busy: false, hinted: Boolean(pending?.hinted), fails: [] };
   const k = B.deck.findIndex(q => q.id === pending?.q);
   if (k > 0) B.deck.unshift(...B.deck.splice(k, 1));   // vuelve la misma pregunta
   $('battle').classList.remove('practice');
+  $('hint').textContent = T(scn.duel ? 'duelHint' : 'hint');
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
-  $('meN').textContent = T('yourArmy'); $('enN').textContent = t.name;   // sin bandera: se pregunta por ella
-  $('stake').textContent = B.origin === null ? T('safe') : T('stake', G.N[B.origin]);
+  $('meN').textContent = scn.duel ? armyName(turn) : T('yourArmy'); $('enN').textContent = t.name;   // sin bandera: se pregunta por ella
+  $('stake').textContent = B.origin !== null ? T('stake', G.N[B.origin]) : T(scn.duel && !vsRival ? 'neutralStake' : 'safe');
   soldiers($('meS'), B.me, HITS); soldiers($('enS'), B.en, HITS); $('msg').textContent = '';
   $('battle').classList.toggle('illustrated', Boolean(scene));
   $('battle').dataset.scene = scene?.landscape || '';
@@ -371,19 +420,20 @@ function drawMapCrop(map, q) {
 
 // ---- legionarios animados (fotogramas de vídeo recortados; ver tools/prep_legionarios.py) ----
 const FRAMES = 30, RELEASE = 18;
-const FR = { me: [], en: [] };
+const FR = { azul: [], rojo: [] };
+let DIR = { me: 'azul', en: 'rojo' };   // color de cada lado; en el turno rojo se intercambian
 function loadFrames(count) {
-  for (const [side, dir] of [['me', 'azul'], ['en', 'rojo']]) {
+  for (const [side, dir] of Object.entries(DIR)) {
     if (side === 'en' && B.scene?.defender) continue;
-    for (let i = FR[side].length; i < count; i++) {
+    for (let i = FR[dir].length; i < count; i++) {
       const frame = new Image();
       frame.src = `assets/legionarios/${dir}/${String(i).padStart(2, '0')}.webp`;
-      FR[side].push(frame);
+      FR[dir].push(frame);
     }
   }
 }
 function setFrame(side, i) {
-  $(side + 'Img').src = (side === 'en' && B.scene?.defender) || FR[side][i].src;
+  $(side + 'Img').src = (side === 'en' && B.scene?.defender) || FR[DIR[side]][i].src;
 }
 function throwAnim(side, onRelease) {      // reproduce el lanzamiento; llama a onRelease al soltar el pilum
   return new Promise(res => {
@@ -427,7 +477,7 @@ async function answer(k) {
   bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); $('opts').classList.add('done'); [...bs].forEach(o => o.disabled = true);
   if (b.practice) return practiceAnswer(b, ok);
   // el resultado se guarda antes de la animación: recargar ya no lo borra
-  if (!ok) { b.fails.push(q); addFail(q.id); }
+  if (!ok) { b.fails.push(q); if (!scn.duel) addFail(q.id); }
   b.answered.push(q.id);
   savePending({ me: b.me - (ok ? 0 : 1), en: b.en - (ok ? 1 : 0), q: null });
   if (ok) { beep([660, 880], .1); $('msg').textContent = T('hit'); await attack('me', 'en', () => { b.en--; soldiers($('enS'), b.en, HITS); $('enS').children[b.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); }
@@ -547,7 +597,9 @@ $('expeditionReport').onclick = () => {
 
 function fin(win) {
   $('qbox').style.display = 'none'; const e = $('end'); e.style.display = 'block';
-  delete record().battle; persist();
+  delete record().battle;
+  if (scn.duel) return finDuel(win);
+  persist();
   if (win) {
     const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
@@ -560,6 +612,20 @@ function fin(win) {
     if (B.origin !== null) { conq.delete(B.origin); saveNow(); counter = `<p class="counter">⚔️ ${T('retaken', G.N[B.origin])}</p>`; }
     e.innerHTML = `<div class="big">💀</div><h2>${T('lost')}</h2><p>${T('resists', B.t)}</p>${counter}<div class="battle-review"></div><button class="btn" id="bk">${T('back')}</button>`;
   }
+  closeBattle();
+}
+function finDuel(win) {
+  const d = duel(), me = d.turn;
+  duelResolve(G, d, B.i, win); persist();
+  conq = new Set(d.sides[d.turn]);
+  beep(win ? [523, 659, 784, 1046] : [300, 220, 150], .16, win ? 'square' : 'sawtooth');
+  const counter = !win && B.origin !== null ? `<p class="counter">⚔️ ${T('duelRetaken', { army: armyName(1 - me), name: G.N[B.origin].name })}</p>` : '';
+  const next = d.winner === null ? `<h2>${T('pass', { army: armyName(d.turn) })}</h2>` : `<h2>🏆 ${T('wins', { army: armyName(d.winner) })}</h2>`;
+  $('end').innerHTML = `<div class="big">${win ? '🏴' : '💀'}</div><h2>${T(win ? 'duelWon' : 'duelLost', { army: armyName(me), name: B.t.name })}</h2>${counter}<div class="battle-review"></div>${next}<button class="btn" id="bk">${T('back')}</button>`;
+  closeBattle();
+}
+function closeBattle() {
+  const e = $('end');
   renderReview(e.querySelector('.battle-review'), B.fails);
   $('bk').onclick = () => {
     $('battle').style.display = 'none';

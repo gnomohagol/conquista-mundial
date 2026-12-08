@@ -18,6 +18,9 @@ const UI = {
   gaulDefender: 'Auxiliar romano de la Galia', victorySeal: 'Conquista de {name}', won: '¡Has conquistado {name}!', survivors: 'Soldados en pie: {n} · +{st} ⭐', hintCap: ' (máx. 2 por usar la pista)', campaignDone: '🏆 ¡Campaña completada!', back: 'Volver al mapa',
   lost: 'Tu ejército ha sido derrotado', resists: '{name} resiste. ¡Repasa y vuelve a intentarlo!',
   risk: '⚠️ Si pierdes, cae {name}', stake: '⚠️ Atacas desde {name}: si pierdes, el enemigo lo recupera.', safe: '🛡️ Atacas desde tu territorio de partida: no puedes perderlo.', retaken: 'Contraataque: has perdido {name}.',
+  duelHint: '💡 Pista (quita 2 opciones)', solo: 'Solitario', duelMode: 'Duelo (2 jugadores)', blue: 'Azul', red: 'Rojo', goal: 'meta: {n}', turn: 'Turno: {army}', wins: '¡Gana el ejército {army}!',
+  howDuel: 'Duelo en el mismo equipo: cada jugador elige su capital (en los imperios, el azul empieza en la metrópoli) y se ataca una vez por turno. Acierta 3 preguntas antes de fallar 3 para conquistar. Las capitales no se pueden atacar. Si pierdes atacando a tu rival, se queda el territorio desde el que atacabas. Gana quien llegue antes a la meta.',
+  neutralStake: '🏳️ Territorio neutral: si fallas, solo pierdes el turno.', duelWon: '{army} conquista {name}', duelLost: '{army} no consigue conquistar {name}', duelRetaken: 'Contraataque: {army} se queda con {name}.', pass: 'Ahora le toca a {army}',
   practice: '📖 Practicar mis fallos ({n})', practiceStep: 'Práctica: pregunta {n} de {total}. Aquí no se pierde nada.', practiceAim: 'Si aciertas, la pregunta sale de tus fallos.', practiceHit: '✅ ¡Acierto! Sale de tus fallos.', practiceMiss: '❌ Respuesta: {a}. Sigue en tus fallos.', practiceDone: 'Práctica terminada', practiceResult: 'Aciertos: {ok} de {total}. Fallos pendientes: {left}.', resumed: '⚔️ Retomas el combate donde lo dejaste.'
  },
  en: {
@@ -34,6 +37,9 @@ const UI = {
   gaulDefender: 'Roman auxiliary in Gaul', victorySeal: '{name} conquered', won: '{name} conquered!', survivors: 'Soldiers standing: {n} · +{st} ⭐', hintCap: ' (max 2 after using the hint)', campaignDone: '🏆 Campaign complete!', back: 'Back to the map',
   lost: 'Your army has been defeated', resists: '{name} holds out. Review and try again!',
   risk: '⚠️ Lose and {name} falls', stake: '⚠️ Attacking from {name}: lose and the enemy takes it back.', safe: '🛡️ Attacking from your starting territory: it cannot be lost.', retaken: 'Counter-attack: you have lost {name}.',
+  duelHint: '💡 Hint (removes 2 options)', solo: 'Solo', duelMode: 'Duel (2 players)', blue: 'Blue', red: 'Red', goal: 'goal: {n}', turn: 'Turn: {army}', wins: 'The {army} army wins!',
+  howDuel: 'Duel on one device: each player picks a capital (in empires, blue starts at the home city) and attacks once per turn. Get 3 answers right before missing 3 to conquer. Capitals cannot be attacked. Lose while attacking your rival and they take the territory you attacked from. First to reach the goal wins.',
+  neutralStake: '🏳️ Neutral territory: miss and you only lose your turn.', duelWon: '{army} conquers {name}', duelLost: '{army} fails to conquer {name}', duelRetaken: 'Counter-attack: {army} takes {name}.', pass: '{army} plays next',
   practice: '📖 Practise my mistakes ({n})', practiceStep: 'Practice: question {n} of {total}. Nothing at stake.', practiceAim: 'Get it right and it leaves your mistakes list.', practiceHit: '✅ Correct! Removed from your mistakes.', practiceMiss: '❌ Answer: {a}. It stays on your list.', practiceDone: 'Practice finished', practiceResult: 'Correct: {ok} of {total}. Mistakes left: {left}.', resumed: '⚔️ You pick up the battle where you left it.'
  }
 };

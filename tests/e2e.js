@@ -6,7 +6,7 @@
   expectState();
   function expectState() {
     if (!$('langScreen').hidden || document.documentElement.lang !== LANG) throw new Error('No se restauró el idioma guardado');
-    if (FR.me.length !== 0 || FR.en.length !== 0) throw new Error('Se cargaron fotogramas antes del combate');
+    if (FR.azul.length !== 0 || FR.rojo.length !== 0) throw new Error('Se cargaron fotogramas antes del combate');
   }
   if (en) $('bFast').click();
   const buttons = () => [...$('aBody').querySelectorAll('button[data-i]')];
@@ -26,7 +26,7 @@
   expect($('meUnits').textContent === (en ? '3 / 3 standing' : '3 / 3 en pie') && $('meS').children.length === 3, 'Faltan las fichas del ejército');
   $('hint').click();
   expect($('opts').querySelectorAll('.gone').length === 2 && B.hinted, 'La pista no descarta 2 opciones');
-  expect(FR.me.length === (en ? 1 : 30), 'Carga de fotogramas incorrecta para el modo activo');
+  expect(FR.azul.length === (en ? 1 : 30), 'Carga de fotogramas incorrecta para el modo activo');
   const wrong = [...$('opts').children].findIndex((button, i) => i !== B.q.ans && !button.disabled);
   answer(wrong);
   await wait(3000);
@@ -156,5 +156,43 @@
   save.britanico.reviews = { [LANG]: [{ t: old.t, opts: old.opts, ans: old.ans }] }; draw();
   expect(save.britanico.fails[0] === old.id && !save.britanico.reviews[LANG], 'No se migran los fallos antiguos');
   document.title += ' practica=ok';
+  // duelo: elección de capitales, turnos, contraataque y victoria, sin tocar las partidas en solitario
+  const solo = JSON.stringify([save.europa, save.britanico]);
+  const play = async hit => {
+    for (let shot = 0; shot < 3; shot++) {
+      const done = answer(hit ? B.q.ans : (B.q.ans + 1) % 4);
+      if (!hit) { await wait(50); $('msg').querySelector('button').click(); }
+      await done;
+    }
+    $('bk').click();
+  };
+  $('bMenu').click(); document.querySelector('[data-mode="duel"]').click();
+  expect($('camps').children.length === 5 && $('how').textContent === T('howDuel'), 'El menú no cambia a duelo');
+  $('camps').querySelector('.btn').click();
+  const es = idx('ES'), pt = [...G.adj[es]][0];
+  clickNode(es); expect(duel().turn === 1 && conq.size === 0, 'No elige el segundo jugador');
+  clickNode(es); expect(duel().sides[1].length === 0, 'Dos jugadores en la misma capital');
+  const far2 = G.N.findIndex((_, i) => i !== es && !G.adj[es].includes(i));
+  clickNode(far2); expect(duel().turn === 0 && conq.has(es), 'No empieza el azul');
+  clickNode(pt); await play(true);
+  expect(duel().turn === 1 && duel().sides[0].includes(pt), 'La conquista no pasa el turno');
+  clickNode([...targets()][0]);
+  expect($('battle').classList.contains('red-turn') && $('enF') && $('meImg').src.includes('/rojo/'), 'El rojo no ataca con su legionario');
+  await play(false);
+  expect(duel().turn === 0 && duel().sides[1].length === 1, 'Fallar contra un neutral debe costar solo el turno');
+  // el rojo recupera con contraataque y no puede atacar la capital azul
+  save[scn.id].duel = { sides: [[es, pt], [far2, G.adj[pt].find(i => i !== es)]], turn: 0, winner: null }; start(scn);
+  const rivalLand = duel().sides[1][1];
+  clickNode(rivalLand); expect(B.origin === pt && $('battle').classList.contains('vs-rival'), 'Falta el riesgo contra el rival');
+  await play(false);
+  expect(duel().sides[1].includes(pt) && !duel().sides[0].includes(pt) && !targets().has(es), 'Contraataque o capital protegida incorrectos');
+  // victoria al llegar a la meta
+  const spare = G.N.map((_, i) => i).filter(i => i !== es && i !== far2 && !G.adj[es].includes(i)).slice(0, duelGoal(G) - 2);
+  save[scn.id].duel = { sides: [[es, ...spare], [far2]], turn: 0, winner: null }; start(scn);
+  clickNode([...targets()][0]); await play(true);
+  expect(duel().winner === 0 && targets().size === 0 && $('aBody').textContent.includes('🏆'), 'No se declara ganador');
+  expect(JSON.stringify([save.europa, save.britanico]) === solo, 'El duelo alteró las partidas en solitario');
+  $('bMenu').click(); document.querySelector('[data-mode="solo"]').click();
+  document.title += ' duelo=ok';
   document.body.setAttribute('data-r', document.title);
 })().catch(error => document.body.setAttribute('data-r', 'FAIL ' + error.stack.split('\n').slice(0,3).join(' | ')));

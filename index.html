@@ -183,6 +183,19 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 #opts:not(.map) button::before{counter-increment:op;content:counter(op);display:inline-block;min-width:1.5em;margin-right:8px;border:1px solid currentColor;border-radius:5px;font-size:.75rem;line-height:1.5;opacity:.65;vertical-align:middle}
 #battle.practice #arena{display:none}
 #battle.practice .bwrap{display:block;max-width:700px}
+/* Duelo para dos */
+.menu-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.modes{display:flex;gap:6px}.modes [aria-pressed="true"]{background:#6b5320;box-shadow:inset 0 0 0 1px var(--gold);font-weight:bold}
+#game.duel .reg.att{fill:#a9822f}#game.duel .reg.p1{fill:#2f6fb0}#game.duel .reg.p2{fill:#a83c3c}
+#game.duel .reg.att.p1,#game.duel .reg.att.p2{stroke:#ffd27a;stroke-width:3}
+#game.duel .reg.att:hover,#game.duel .reg.highlight{filter:brightness(1.25)}
+#game.duel .node.att circle{fill:#8a6a22}#game.duel .node.p1 circle{fill:#2f6fb0}#game.duel .node.p2 circle{fill:#a83c3c}
+#game.duel .node.p1:not(.att) circle{stroke:#b9dcff}#game.duel .node.p2:not(.att) circle{stroke:#ffc2c2}
+#battle.red-turn .fighter:not(.local-unit) img{scale:-1 1}
+#battle.red-turn #meS span{background-image:url(assets/legionario-granate.webp)}
+#battle.red-turn.vs-rival #enS span,#battle.red-turn.neutral:not([data-scene="galia"],[data-scene="britania"]) #enS span{background-image:url(assets/legionario-azul.webp)}
+#battle.vs-rival:not(.red-turn)[data-scene] #enS span{background-image:url(assets/legionario-granate.webp)}
+#battle.neutral .fighter.en:not(.local-unit) img,#battle.neutral #enS span{filter:grayscale(.85)}
 </style></head><body>
 <div id="langScreen" role="dialog" aria-label="Idioma / Language"><h2>⚔️ Elige idioma · Choose language</h2>
 <div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>
@@ -190,8 +203,8 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 <span class="pill" id="hCamp"></span><span class="pill" id="hProg"></span><span class="pill" id="hStars"></span>
 <button class="btn" id="bFast" aria-pressed="false"><span aria-hidden="true">⚡</span> <span class="lbl" data-t="fastFight">Combate rápido</span></button><button class="btn" id="bLang" aria-label="Idioma / Language">🌐</button><button class="btn" id="bSnd">🔊</button><button class="btn" id="bMenu"><span aria-hidden="true">☰</span> <span class="lbl" data-t="menu">Menú</span></button></header>
 
-<section id="menu"><h2 data-t="pick">Elige tu campaña</h2><div class="grid" id="camps"></div>
-<p data-t="how" style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio. Si pierdes, el enemigo recupera el territorio desde el que atacabas (nunca el de partida).</p></section>
+<section id="menu"><div class="menu-head"><h2 data-t="pick">Elige tu campaña</h2><div class="modes"><button class="btn" data-mode="solo" data-t="solo">Solitario</button><button class="btn" data-mode="duel" data-t="duelMode">Duelo (2 jugadores)</button></div></div><div class="grid" id="camps"></div>
+<p id="how" style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio. Si pierdes, el enemigo recupera el territorio desde el que atacabas (nunca el de partida).</p></section>
 
 <section id="game"><div id="mapbox"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><div id="mapwrap"><svg id="svg"></svg></div></div>
 <aside aria-labelledby="aTit"><h3 id="aTit"></h3><button class="btn" id="practiceButton" hidden></button><div id="aBody"></div><button class="btn" id="expeditionReport" data-t="expeditionReport" hidden>Ver resumen de la expedición</button><button class="btn" id="albumButton" data-t="album">Álbum de conquista</button></aside></section>

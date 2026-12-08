@@ -92,6 +92,38 @@ function origenAtaque(g, conq, i) {
   return origen === conq.values().next().value ? null : origen;
 }
 
+// ---------- duelo para dos ----------
+// d = { sides: [[azul…], [rojo…]], turn: 0|1, winner }; el primer territorio de cada lado es su capital.
+const duelNew = (scn) => ({ sides: scn.home ? [[0], []] : [[], []], turn: scn.home ? 1 : 0, winner: null });
+const duelGoal = (g) => Math.min(8, Math.floor(g.N.length / 2) + 1);
+// la capital del rival no se puede atacar
+function duelTargets(g, d) {
+  const rivalHome = d.sides[1 - d.turn][0];
+  return new Set([...atacables(g, new Set(d.sides[d.turn]))].filter(i => i !== rivalHome));
+}
+// solo hay contraataque al atacar al rival (contra un neutral se pierde el turno)
+function duelRisk(g, d, i) {
+  return d.sides[1 - d.turn].includes(i) ? origenAtaque(g, new Set(d.sides[d.turn]), i) : null;
+}
+function duelChoose(d, i) {
+  d.sides[d.turn].push(i);
+  d.turn = d.sides[1 - d.turn].length ? 0 : 1 - d.turn;
+}
+function duelResolve(g, d, i, win) {
+  const me = d.turn, other = 1 - me, risk = duelRisk(g, d, i);
+  if (win) {
+    d.sides[other] = d.sides[other].filter(j => j !== i);
+    d.sides[me].push(i);
+  } else if (risk !== null) {
+    d.sides[me] = d.sides[me].filter(j => j !== risk);
+    d.sides[other].push(risk);
+  }
+  const winner = [me, other].find(p => d.sides[p].length >= duelGoal(g));
+  if (winner !== undefined) { d.winner = winner; return; }
+  d.turn = other;
+  if (!duelTargets(g, d).size) d.turn = me;   // sin objetivos: se salta el turno
+}
+
 // Todas las preguntas posibles de un territorio
 function preguntas(scn, t, borders = []) {
   const otros = scn.territorios.filter(x => x !== t);
@@ -153,4 +185,4 @@ function mazo(scn, t, borders, history = [], answered = []) {
   return ordered;
 }
 
-if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, preguntaPorId, mazo, proyectar, origenAtaque, origenRuta };
+if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, preguntaPorId, mazo, proyectar, origenAtaque, origenRuta, duelNew, duelGoal, duelTargets, duelRisk, duelChoose, duelResolve };

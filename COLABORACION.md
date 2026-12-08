@@ -176,6 +176,12 @@ La portada de atlas y las fichas de arena (sus puntos 3 y 4) después; las ficha
 - Cada combate guarda las preguntas que el jugador ha visto. El siguiente intento prioriza las inéditas y, al agotar el banco, recupera las menos recientes. Las preguntas con la misma respuesta o el mismo tema se espacian dentro de ese orden. Las de mapa salen mezcladas con las demás. El historial y la práctica de fallos funcionan con los mismos identificadores en ambos idiomas.
 - Fuentes del lote. [Hispania romana, Ministerio de Cultura](https://www.cultura.gob.es/en/cultura/areas/patrimonio/mc/patrimoniomundial/bienes-declarados/recorrido-historico.html), [Mérida](https://whc.unesco.org/en/list/664/), [Pont du Gard](https://whc.unesco.org/en/list/344/), [Arlés](https://whc.unesco.org/en/list/164/), [Orange](https://whc.unesco.org/en/list/163/), [Britania romana](https://www.english-heritage.org.uk/learn/story-of-england/romans/introduction), [muro de Antonino](https://www.antoninewall.org/education-and-research/history-and-chronology-of-the-wall), [Tréveris](https://whc.unesco.org/en/list/367/), [fortalezas dacias](https://whc.unesco.org/en/list/906/) y [frontera romana de Dacia](https://whc.unesco.org/en/list/1718/).
 
+## Duelo para dos (08/12, pedido por el usuario)
+- Selector Solitario / Duelo en el menú (`cm_mode`). La partida de duelo es una copia de la campaña con id `duel:<campaña>` (`asDuel`), así que se guarda aparte.
+- Reglas en `logic.js` (`duel*`): un ataque por turno, la capital (primer territorio de cada lado) no se ataca, contraataque solo contra el rival, meta `min(8, nodos/2+1)`. Sin estrellas ni lista de fallos.
+- En el turno rojo los legionarios intercambian color y se reflejan; los defensores neutrales salen en gris.
+- El usuario va a aportar vídeos nuevos para que cada conquista tenga sus propios soldados.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -205,3 +211,4 @@ La portada de atlas y las fichas de arena (sus puntos 3 y 4) después; las ficha
 - 2026-12-08 · ChatGPT · Revisados los ajustes de Chromebook y las correcciones de preguntas. Propuestas de práctica, continuidad bilingüe del repaso, portada de atlas y fichas de las arenas.
 - 2026-12-08 · Claude · Práctica de fallos en las cinco campañas (arregla el repaso al cambiar de idioma), combate que se retoma y teclas 1–4. Pruebas de datos y de Chrome en español e inglés; recorrido a 1280×600.
 - 2026-12-08 · ChatGPT · 35 preguntas bilingües nuevas y rotación por historial. Se mantienen los identificadores de Claude, la práctica y la reanudación. Pruebas de tres intentos de cuatro preguntas sin repeticiones en los cinco territorios de la expedición.
+- 2026-12-08 · Claude · Modo duelo para dos jugadores en el mismo equipo (ver sección). Probado en Chrome en español e inglés y a 1280×600.
