@@ -6,7 +6,7 @@ if (LANG === 'en') Object.assign(DATA, traducirDatos(DATA));
 const UI = {
  es: {
   title: 'Conquista Mundial', beta: 'beta', menu: 'Menú', pick: 'Elige tu campaña',
-  how: 'Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio.',
+  how: 'Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio. Si pierdes, el enemigo recupera el territorio desde el que atacabas (nunca el de partida).',
   conquered: '{n} / {total} conquistados', start: 'Empezar', cont: 'Continuar', reset: 'Reiniciar', confirmReset: '¿Borrar el progreso de esta campaña?',
   land: ' (tierra)', sea: ' (mar)', from: 'Desde ', chooseCountry: 'Elige tu país', targets: 'Territorios atacables', allDone: '🏆 ¡Lo has conquistado todo!',
   album: 'Álbum de conquista', close: 'Cerrar', albumEmpty: 'Tu primer territorio aparecerá aquí cuando lo controles.',
@@ -15,11 +15,12 @@ const UI = {
   aim: 'Acierta para disparar. ¡Cuidado con el contraataque!', hit: '🎯 ¡Acierto! Disparas…', miss: '❌ Fallo. Respuesta: {a} — ¡te disparan!', next: 'Continuar ▶',
   fastFight: 'Combate rápido', hint: '💡 Pista (quita 2 opciones; premio máx. 2 ⭐)', hintUsed: '💡 Pista usada: dos opciones descartadas.', review: '📖 Para repasar:',
   gaulDefender: 'Auxiliar romano de la Galia', victorySeal: 'Conquista de {name}', won: '¡Has conquistado {name}!', survivors: 'Soldados en pie: {n} · +{st} ⭐', hintCap: ' (máx. 2 por usar la pista)', campaignDone: '🏆 ¡Campaña completada!', back: 'Volver al mapa',
-  lost: 'Tu ejército ha sido derrotado', resists: '{name} resiste. ¡Repasa y vuelve a intentarlo!'
+  lost: 'Tu ejército ha sido derrotado', resists: '{name} resiste. ¡Repasa y vuelve a intentarlo!',
+  risk: '⚠️ Si pierdes, cae {name}', stake: '⚠️ Atacas desde {name}: si pierdes, el enemigo lo recupera.', safe: '🛡️ Atacas desde tu territorio de partida: no puedes perderlo.', retaken: 'Contraataque: has perdido {name}.'
  },
  en: {
   title: 'World Conquest', beta: 'beta', menu: 'Menu', pick: 'Choose your campaign',
-  how: 'How to play: start with one territory. Attack the neighbours glowing red. Each attack is a quiz duel: get 3 answers right before the enemy scores 3 and the territory is yours.',
+  how: 'How to play: start with one territory. Attack the neighbours glowing red. Each attack is a quiz duel: get 3 answers right before the enemy scores 3 and the territory is yours. Lose and the enemy takes back the territory you attacked from (never your starting one).',
   conquered: '{n} / {total} conquered', start: 'Start', cont: 'Continue', reset: 'Restart', confirmReset: 'Erase your progress in this campaign?',
   land: ' (land)', sea: ' (sea)', from: 'From ', chooseCountry: 'Choose your country', targets: 'Territories to attack', allDone: '🏆 You have conquered everything!',
   album: 'Conquest album', close: 'Close', albumEmpty: 'Your first territory will appear here once you control it.',
@@ -28,7 +29,8 @@ const UI = {
   aim: 'Answer correctly to throw. Beware of the counter-attack!', hit: '🎯 Correct! You throw…', miss: '❌ Wrong. Answer: {a} — they throw at you!', next: 'Continue ▶',
   fastFight: 'Quick combat', hint: '💡 Hint (removes 2 options; max reward 2 ⭐)', hintUsed: '💡 Hint used: two options removed.', review: '📖 To review:',
   gaulDefender: 'Roman auxiliary in Gaul', victorySeal: '{name} conquered', won: '{name} conquered!', survivors: 'Soldiers standing: {n} · +{st} ⭐', hintCap: ' (max 2 after using the hint)', campaignDone: '🏆 Campaign complete!', back: 'Back to the map',
-  lost: 'Your army has been defeated', resists: '{name} holds out. Review and try again!'
+  lost: 'Your army has been defeated', resists: '{name} holds out. Review and try again!',
+  risk: '⚠️ Lose and {name} falls', stake: '⚠️ Attacking from {name}: lose and the enemy takes it back.', safe: '🛡️ Attacking from your starting territory: it cannot be lost.', retaken: 'Counter-attack: you have lost {name}.'
  }
 };
 const T = (k, p = {}) => UI[LANG][k].replace(/\{(\w+)\}/g, (_, n) => p[n]);

@@ -250,6 +250,32 @@ Alejandría|Alexandria
 ¿Qué reina de Egipto se alió con Marco Antonio?|Which queen of Egypt allied with Mark Antony?
 ¿Qué río hacía de Egipto el granero de Roma?|Which river made Egypt the breadbasket of Rome?
 El Danubio|The Danube
+¿Cuál de las siete maravillas del mundo antiguo estaba en Alejandría?|Which of the seven wonders of the ancient world stood at Alexandria?
+El faro|The lighthouse
+El coloso|The colossus
+El mausoleo|The mausoleum
+Los jardines colgantes|The hanging gardens
+¿Qué ciudad australiana tiene un famoso teatro de ópera con forma de velas?|Which Australian city has a famous sail-shaped opera house?
+Sídney|Sydney
+¿Qué mar se une con el Atlántico en el estrecho que vigila el Peñón?|Which sea meets the Atlantic in the strait the Rock overlooks?
+El Mediterráneo|The Mediterranean
+El mar Rojo|The Red Sea
+El mar Negro|The Black Sea
+El mar Báltico|The Baltic Sea
+¿Con qué puerto de México unía a Filipinas el galeón que cruzaba el Pacífico cada año?|Which Mexican port did the yearly Pacific galleon link with the Philippines?
+¿Qué pueblo construyó la ciudad de Chichén Itzá?|Which people built the city of Chichén Itzá?
+Los mayas|The Maya
+Los guaraníes|The Guaraní
+¿Cómo se llaman los chorros de agua caliente que brotan del suelo en Islandia?|What are the jets of hot water that burst from the ground in Iceland called?
+Géiseres|Geysers
+Fiordos|Fjords
+Atolones|Atolls
+Oasis|Oases
+¿Con qué título fue proclamada la reina Victoria sobre la India en 1876?|What title over India was Queen Victoria given in 1876?
+Emperatriz|Empress
+Duquesa|Duchess
+Virreina|Vicereine
+Princesa|Princess
 ¿Qué gran faro se alzaba en Alejandría?|Which great lighthouse stood at Alexandria?
 El Faro de Alejandría|The Lighthouse of Alexandria
 El Coloso de Rodas|The Colossus of Rhodes
@@ -488,7 +514,7 @@ Alfonso XIII|Alfonso XIII
 ¿Qué navegante portugués llegó a la India por mar en 1498?|Which Portuguese navigator reached India by sea in 1498?
 `;
 // Iguales en los dos idiomas
-const EN_SAME = `Peso|Yen|Madrid|Euro|Flamenco|Portugal|Escudo|Fado|Lira|Reichsmark|Oktoberfest|Austria|Bratislava|Budapest|Bulgaria|Hygge|Oslo|Helsinki|Sauna|Estonia|Tallin|Riga|Lats|Litas|Zagreb|Serbia|Sarajevo|Montenegro|Podgorica|Albania|Tirana|Lek|Minsk|Malta|Nicosia|Andorra|Andorra la Vella|Ostia|Hispania|Tarraco|Lugdunum (Lyon)|Lucky Luke|Boudica|Cleopatra|Zenobia|Dido|Zama|Dacia|Sarmizegetusa|Petra|Toronto|Bombay|India|Gandhi|Churchill|Mandela|Agra|Ottawa|Victoria|Australia|Canberra|Uluru|Gibraltar|Machu Picchu|Kilimanjaro|Pretoria|Rand|Nelson Mandela|Nkrumah|Kenyatta|Everest|Wellington|Haka|Tango|Hula|Inuit|Jamaica|Kingston|Reggae|Salsa|Samba|Bob Marley|Elvis Presley|Louis Armstrong|Carlos Gardel|Usain Bolt|Carl Lewis|Jesse Owens|Mo Farah|Hong Kong|1997|1949|1984|2008|Nairobi|Tuareg|Mont Blanc|Aconcagua|Alpacas|Asia|Barcelona|São Paulo|Hernán Cortés|Pizarro|Tenochtitlan|Tikal|Cartagena|Lima|Sol|Francisco Pizarro|Cortés|Balboa|Valdivia|Colombia|Bogotá|El Dorado|Shangri-La|Cartagena de Indias|Chile|Santiago|Pedro de Valdivia|Argentina|Buenos Aires|Pedro de Mendoza|Cuba|1898|1810|1492|1931|Manila|Elcano|1640|1580|1700|Vasco da Gama`;
+const EN_SAME = `Peso|Yen|Madrid|Euro|Flamenco|Portugal|Escudo|Fado|Lira|Reichsmark|Oktoberfest|Austria|Bratislava|Budapest|Bulgaria|Hygge|Oslo|Helsinki|Sauna|Estonia|Tallin|Riga|Lats|Litas|Zagreb|Serbia|Sarajevo|Montenegro|Podgorica|Albania|Tirana|Lek|Minsk|Malta|Nicosia|Andorra|Andorra la Vella|Ostia|Hispania|Tarraco|Lugdunum (Lyon)|Lucky Luke|Boudica|Cleopatra|Zenobia|Dido|Zama|Dacia|Sarmizegetusa|Petra|Toronto|Bombay|India|Gandhi|Churchill|Mandela|Agra|Ottawa|Victoria|Australia|Canberra|Uluru|Gibraltar|Machu Picchu|Kilimanjaro|Pretoria|Rand|Nelson Mandela|Nkrumah|Kenyatta|Everest|Wellington|Haka|Tango|Hula|Inuit|Jamaica|Kingston|Reggae|Salsa|Samba|Bob Marley|Elvis Presley|Louis Armstrong|Carlos Gardel|Usain Bolt|Carl Lewis|Jesse Owens|Mo Farah|Hong Kong|1997|1949|1984|2008|Nairobi|Tuareg|Mont Blanc|Aconcagua|Alpacas|Asia|Barcelona|São Paulo|Hernán Cortés|Pizarro|Tenochtitlan|Tikal|Cartagena|Lima|Sol|Francisco Pizarro|Cortés|Balboa|Valdivia|Colombia|Bogotá|El Dorado|Shangri-La|Cartagena de Indias|Chile|Santiago|Pedro de Valdivia|Argentina|Buenos Aires|Pedro de Mendoza|Cuba|1898|1810|1492|1931|Manila|Elcano|1640|1580|1700|Vasco da Gama|Melbourne|Brisbane|Perth|Acapulco|Veracruz|Cancún|Tampico`;
 
 const EN_MAP = new Map();
 EN_SAME.split('|').forEach(s => EN_MAP.set(s, s));

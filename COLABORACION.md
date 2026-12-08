@@ -122,6 +122,11 @@ El catálogo `BATTLE_SCENES` en `js/ui.js` usa el identificador de campaña y el
 
 Para ampliar el catálogo, fijar primero la fecha y el bando de cada escena. Mantener el legionario del jugador durante la campaña romana y variar la figura defensora cuando haya una referencia adecuada. En los imperios Español y Británico, elegir el atuendo según la fecha y el territorio concreto de la escena. En Europa actual se pueden compartir figuras contemporáneas y distinguir cada país con la bandera del tablero. Los territorios sin escena ilustrada siguen usando la arena general. Siguiente lote propuesto: Britania, Dacia y Egipto.
 
+## Preguntas y contraataque (08/12, pedido por el usuario)
+- **No regalar la respuesta.** El marcador del combate ya no muestra la bandera del defensor y se quitaron «¿De qué país es esta bandera?» y «… es la capital de…» (la respuesta era el país atacado). Los campos que se adivinan por el nombre van en `DATA.<campaña>.obvias`; `test.js` falla si aparece uno nuevo.
+- Preguntas generadas: bandera y frontera (solo Europa, fronteras de `GEO`) y «Señala X en el mapa» (todas las campañas; cuatro marcas A–D; sale siempre entre las tres primeras).
+- **Contraataque:** se ataca desde el último territorio conquistado vecino del objetivo; si se pierde el combate, ese territorio vuelve al enemigo, salvo que sea el de partida (`origenAtaque` en `logic.js`). La lista y el combate avisan antes.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -143,3 +148,4 @@ Para ampliar el catálogo, fijar primero la fecha y el bando de cada escena. Man
 - 2026-12-07 · Claude · Vistas británica y española igualadas a `gen_geo.py` (las banderas salían desplazadas; ahora lo comprueba `test.js`). En móvil: cabecera con iconos, mapa ampliado y centrado en el territorio de partida, zoom fuera de la zona que se desplaza (`#mapbox`). El legionario derrotado queda tumbado a la vista. «¡Has conquistado {name}!» para evitar la concordancia. `tests/e2e.html` ya no borra partidas si se abre desde la web. **El repo es público y `main` se publica en https://gnomohagol.github.io/conquista-mundial/**
 - 2026-12-07 · ChatGPT · Galia recibe un valle ilustrado y un auxiliar romano propio. Hispania y Galia se gestionan mediante el mismo catálogo de escenas y sellos.
 - 2026-12-07 · Claude · **Dispositivo objetivo (dicho por el usuario): Chromebook de 11" (probar a 1366×650 y 1280×600). El diseño para móvil queda aparcado por ahora.** En pantallas apaisadas y bajas el combate pone la arena a la izquierda y la pregunta a la derecha; los mapas de los imperios caben enteros; Europa se desplaza en vertical. Revisada la escena de Galia: funciona y cabe.
+- 2026-12-08 · Claude · Fuera las preguntas que se regalaban (más de la mitad en Europa), preguntas de mapa y de fronteras, y contraataque. Ver la sección «Preguntas y contraataque». Pendiente: partida corta de cinco territorios y revisar con fuentes los datos escritos de memoria.

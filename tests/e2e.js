@@ -64,5 +64,27 @@
     $('album').close();
     document.title += ' hispania=ok';
   }
+  // contraataque: perder un ataque lanzado desde Canadá hace que el enemigo lo recupere
+  const idx = id => G.N.findIndex(n => n.id === id);
+  start(DATA.britanico);
+  const canada = idx('Canadá');
+  save.britanico = { conq: [0, canada], stars: 3 }; start(DATA.britanico);
+  const far = [...atacables(G, conq)].find(i => origenAtaque(G, conq, i) === canada);
+  expect(far !== undefined, 'Ningún objetivo se ataca desde Canadá');
+  expect($('aBody').querySelector(`[data-i="${far}"] .risk`), 'La lista no avisa del riesgo');
+  clickNode(far);
+  expect(B.origin === canada && !$('enN').textContent.includes(G.N[far].icon), 'Origen o bandera del marcador incorrectos');
+  // pregunta de mapa: cuatro marcas sin nombre
+  B.n = B.deck.findIndex(q => q.map); nextQ();
+  expect($('qarea').classList.contains('map') && $('opts').children.length === 4 && $('qmap').querySelectorAll('.qreg').length > 4 &&
+    [...$('opts').children].map(b => b.textContent).join('') === 'ABCD', 'No se dibuja la pregunta de mapa');
+  for (let k = 0; k < 3; k++) {
+    answer((B.q.ans + 1) % 4); await wait(3000);
+    $('msg').querySelector('button').click(); await wait(100);
+  }
+  expect(!conq.has(canada) && conq.has(0) && !save.britanico.conq.includes(canada) && save.britanico.stars === 3, 'El contraataque no recupera Canadá');
+  expect($('end').querySelector('.counter'), 'Falta el aviso de contraataque');
+  $('bk').click();
+  document.title += ' contraataque=ok';
   document.body.setAttribute('data-r', document.title);
 })().catch(error => document.body.setAttribute('data-r', 'FAIL ' + error.stack.split('\n').slice(0,3).join(' | ')));

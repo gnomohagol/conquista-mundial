@@ -83,8 +83,8 @@ function attackOrigins(i) {
 }
 
 function draw() {
-  const [lo0, lo1] = scn.vista.lon, [la0, la1] = scn.vista.lat, K = 0.7, W = 1000;
-  const H = W * ((la1 - la0) / ((lo1 - lo0) * K)); const px = (n) => ({ x: 30 + (n.lon - lo0) / (lo1 - lo0) * (W - 60), y: 30 + (la1 - n.lat) / (la1 - la0) * (H - 60) });
+  const [lo0, lo1] = scn.vista.lon, [la0, la1] = scn.vista.lat, W = 1000;
+  const px = (n) => proyectar(scn, n), H = px({ lon: 0, lat: 0 }).H;
   const sv = $('svg'); sv.setAttribute('viewBox', `0 0 ${W} ${H}`); applyZoom();
   const att = atacables(G, conq), eleccion = conq.size === 0;
   let h = '';
@@ -133,6 +133,13 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
       route.className = 'route-source';
       route.textContent = T('from') + attackOrigins(i);
       label.appendChild(route);
+      const risk = origenAtaque(G, conq, i);
+      if (risk !== null) {
+        const warning = document.createElement('small');
+        warning.className = 'route-source risk';
+        warning.textContent = T('risk', G.N[risk]);
+        label.appendChild(warning);
+      }
     }
     button.appendChild(label);
     button.onclick = () => clickNode(i);
@@ -250,9 +257,10 @@ function battle(i) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scene = battleScene(t);
-  B = { i, t, scene, quick, me: HITS, en: HITS, deck: mazo(scn, t), n: 0, busy: false, hinted: false, fails: [] };
+  B = { i, t, scene, quick, me: HITS, en: HITS, origin: origenAtaque(G, conq, i), deck: mazo(scn, t, GEO[scn.id].borders), n: 0, busy: false, hinted: false, fails: [] };
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
-  $('meN').textContent = T('yourArmy'); $('enN').textContent = t.icon + ' ' + t.name;
+  $('meN').textContent = T('yourArmy'); $('enN').textContent = t.name;   // sin bandera: se pregunta por ella
+  $('stake').textContent = B.origin === null ? T('safe') : T('stake', G.N[B.origin]);
   soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
   $('battle').classList.toggle('illustrated', Boolean(scene));
   $('battle').dataset.scene = scene?.landscape || '';
@@ -266,8 +274,29 @@ function battle(i) {
 function nextQ() {
   const q = B.q = B.deck[B.n % B.deck.length]; B.n++; B.busy = false; $('hint').style.display = B.hinted ? 'none' : 'inline-block';
   $('qbig').textContent = q.big || ''; $('qtxt').textContent = q.t; $('msg').textContent = T('aim');
-  const o = $('opts'); o.innerHTML = ''; o.className = q.flags ? 'flags' : '';
+  const o = $('opts'); o.innerHTML = ''; o.className = q.map ? 'map' : q.flags ? 'flags' : '';
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
+  drawQuizMap(q);
+}
+// pregunta de mapa: recorte sin nombres con cuatro marcas A-D (los nombres aparecen al responder)
+function drawQuizMap(q) {
+  const map = $('qmap');
+  $('qarea').classList.toggle('map', Boolean(q.map));
+  map.innerHTML = '';
+  if (!q.map) return;
+  const pts = q.map.map(id => proyectar(scn, G.N.find(n => n.id === id)));
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y), span = a => Math.max(...a) - Math.min(...a), mid = a => (Math.max(...a) + Math.min(...a)) / 2;
+  const w = Math.max(span(xs) * 1.35, span(ys) * 1.35 * 1.6, 260), h = w / 1.6, { W, H } = pts[0];
+  const fit = (c, size, max) => size > max ? (max - size) / 2 : Math.min(Math.max(c - size / 2, 0), max - size);
+  const x0 = fit(mid(xs), w, W), y0 = fit(mid(ys), h, H);
+  map.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`);
+  const geo = GEO[scn.id];
+  map.innerHTML = `<path class="qland" d="${geo.land}"/>` + Object.entries(geo.regs).map(([id, d]) => `<path class="qreg" data-k="${q.map.indexOf(id)}" d="${d}"/>`).join('');
+  map.querySelectorAll('.qreg').forEach(path => { if (path.dataset.k >= 0) path.onclick = () => { const b = $('opts').children[path.dataset.k]; if (!b.disabled) answer(Number(path.dataset.k)); }; });
+  [...$('opts').children].forEach((b, k) => {
+    b.dataset.name = q.opts[k]; b.textContent = 'ABCD'[k];
+    b.style.left = (pts[k].x - x0) / w * 100 + '%'; b.style.top = (pts[k].y - y0) / h * 100 + '%';
+  });
 }
 // ---- legionarios animados (fotogramas de vídeo recortados; ver tools/prep_legionarios.py) ----
 const FRAMES = 30, RELEASE = 18;
@@ -323,7 +352,7 @@ async function attack(from, to, onHit) {
 async function answer(k) {
   if (B.busy) return; B.busy = true;
   const q = B.q, ok = k === q.ans, bs = $('opts').children;
-  bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); [...bs].forEach(b => b.disabled = true);
+  bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); $('opts').classList.add('done'); [...bs].forEach(b => b.disabled = true);
   if (ok) { beep([660, 880], .1); $('msg').textContent = T('hit'); await attack('me', 'en', () => { B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); if (B.en <= 0) $('enF').classList.add('fallen'); }
   else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = T('miss', { a: q.opts[q.ans] }); await attack('en', 'me', () => { B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }); if (B.me <= 0) $('meF').classList.add('fallen'); }
   if (ok) await new Promise(r => setTimeout(r, B.quick ? 220 : 500));
@@ -337,7 +366,7 @@ $('hint').onclick = () => {
   shuffle(wrong).slice(0, 2).forEach(k => { bs[k].classList.add('gone'); bs[k].disabled = true; });
   $('msg').textContent = T('hintUsed');
 };
-function repaso() { return B.fails.length ? `<div class="rev"><b>${T('review')}</b><ul>${B.fails.map(q => `<li>${q.t.replace(/</g, '&lt;')} → <b>${q.opts[q.ans]}</b></li>`).join('')}</ul></div>` : ''; }
+function repaso() { return B.fails.length ? `<div class="rev"><b>${T('review')}</b><ul>${B.fails.map(q => `<li>${q.t.replace(/</g, '&lt;')}${q.map ? '' : ` → <b>${q.opts[q.ans]}</b>`}</li>`).join('')}</ul></div>` : ''; }
 function fin(win) {
   $('qbox').style.display = 'none'; const e = $('end'); e.style.display = 'block';
   if (win) {
@@ -348,7 +377,9 @@ function fin(win) {
     soldiers($('survivors'), B.me, HITS);
   } else {
     beep([300, 220, 150], .2, 'sawtooth');
-    e.innerHTML = `<div class="big">💀</div><h2>${T('lost')}</h2><p>${T('resists', B.t)}</p>${repaso()}<button class="btn" id="bk">${T('back')}</button>`;
+    let counter = '';
+    if (B.origin !== null) { conq.delete(B.origin); saveNow(); counter = `<p class="counter">⚔️ ${T('retaken', G.N[B.origin])}</p>`; }
+    e.innerHTML = `<div class="big">💀</div><h2>${T('lost')}</h2><p>${T('resists', B.t)}</p>${counter}${repaso()}<button class="btn" id="bk">${T('back')}</button>`;
   }
   $('bk').onclick = () => { $('battle').style.display = 'none'; draw(); };
 }

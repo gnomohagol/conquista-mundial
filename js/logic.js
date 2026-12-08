@@ -45,35 +45,81 @@ function mk(texto, correcta, falsas, extra = {}) {
   return { t: texto, opts, ans: opts.indexOf(correcta), ...extra };
 }
 
-const EUROPE_QUESTIONS = {
-  es: ['¿Cuál es la bandera de {name}?', '¿De qué país es esta bandera?', '{capital} es la capital de…'],
-  en: ['Which is the flag of {name}?', 'Which country does this flag belong to?', '{capital} is the capital of…']
+const GENERATED = {
+  es: { flag: '¿Cuál es la bandera de {name}?', border: '¿Cuál de estos países tiene frontera con {name}?', map: 'Señala {name} en el mapa' },
+  en: { flag: 'Which is the flag of {name}?', border: 'Which of these countries borders {name}?', map: 'Find {name} on the map' }
 };
+// fronteras discutidas: no se usan como respuesta «falsa»
+const DISPUTED = [['RS', 'AL']];
+
+// posición en el mapa (mismas cuentas que tools/gen_geo.py: 1000 unidades de ancho)
+function proyectar(scn, n) {
+  const [lo0, lo1] = scn.vista.lon, [la0, la1] = scn.vista.lat, W = 1000, H = W * ((la1 - la0) / ((lo1 - lo0) * 0.7));
+  return { x: 30 + (n.lon - lo0) / (lo1 - lo0) * (W - 60), y: 30 + (la1 - n.lat) / (la1 - la0) * (H - 60), W, H };
+}
+
+// «¿cuál tiene frontera con…?»: una vecina y tres países cercanos que no lo son
+function preguntaFrontera(scn, t, borders, texto) {
+  const vecinos = new Set(borders.filter(b => b.includes(t.id)).map(([a, b]) => a === t.id ? b : a));
+  const correctos = scn.territorios.filter(x => vecinos.has(x.id));
+  if (!correctos.length) return null;
+  const falsos = scn.territorios.filter(x => x !== t && !vecinos.has(x.id) &&
+    !DISPUTED.some(d => d.includes(t.id) && d.includes(x.id))).sort((a, b) => dist(a, t) - dist(b, t)).slice(0, 8);
+  return mk(texto, shuffle(correctos)[0].name, shuffle(falsos).slice(0, 3).map(x => x.name));
+}
+
+// «señálalo en el mapa»: cuatro marcas separadas entre sí, la del territorio y tres cercanas
+function preguntaMapa(scn, t, texto) {
+  const cerca = nodos(scn).filter(x => x.id !== t.id).sort((a, b) => dist(a, t) - dist(b, t));
+  const marcas = [t];
+  for (const n of shuffle(cerca.slice(0, 9)).concat(cerca.slice(9))) {
+    const p = proyectar(scn, n);
+    if (marcas.every(m => { const q = proyectar(scn, m); return Math.hypot(p.x - q.x, p.y - q.y) >= 55; })) marcas.push(n);
+    if (marcas.length === 4) break;
+  }
+  if (marcas.length < 4) return null;
+  const orden = shuffle(marcas);
+  return { t: texto, map: orden.map(n => n.id), opts: orden.map(n => n.name), ans: orden.indexOf(t) };
+}
+
+// territorio desde el que se ataca: el último conquistado junto al objetivo; null si es el de partida (no se pierde)
+function origenAtaque(g, conq, i) {
+  const orden = [...conq], vecinos = orden.filter(j => g.adj[i].includes(j));
+  const origen = vecinos[vecinos.length - 1];
+  return origen === undefined || origen === orden[0] ? null : origen;
+}
 
 // Todas las preguntas posibles de un territorio
-function preguntas(scn, t) {
+function preguntas(scn, t, borders = []) {
   const otros = scn.territorios.filter(x => x !== t);
   const qs = [];
   for (const c of scn.campos) {
-    if (t[c.k] == null) continue;
+    if (t[c.k] == null || (scn.obvias?.[t.id] || []).includes(c.k)) continue;
     const pool = otros.map(x => x[c.k]).concat((scn.extras || {})[c.k] || []);
     const f = distractores(t[c.k], pool);
     if (f.length < 3) continue;
     const txt = ((scn['t_' + c.k] || {})[t.name]) || c.t.replace('{name}', t.name);
     qs.push(mk(txt, t[c.k], f));
   }
+  const texto = GENERATED[scn.language] || GENERATED.es;
+  const pon = k => texto[k].replace('{name}', t.name);
   if (scn.flags) {
-    const fl = distractores(t.icon, otros.map(x => x.icon));
-    const [flagOf, countryOf, capitalOf] = EUROPE_QUESTIONS[scn.language] || EUROPE_QUESTIONS.es;
-    qs.push(mk(flagOf.replace('{name}', t.name), t.icon, fl, { flags: true }));
-    qs.push(mk(countryOf, t.name, distractores(t.name, otros.map(x => x.name)), { big: t.icon }));
-    qs.push(mk(capitalOf.replace('{capital}', t.cap), t.name, distractores(t.name, otros.map(x => x.name))));
+    qs.push(mk(pon('flag'), t.icon, distractores(t.icon, otros.map(x => x.icon)), { flags: true }));
+    const frontera = preguntaFrontera(scn, t, borders, pon('border'));
+    if (frontera) qs.push(frontera);
   }
+  const mapa = preguntaMapa(scn, t, pon('map'));
+  if (mapa) qs.push(mapa);
   for (const [q, a, w] of t.facts || []) qs.push(mk(q, a, w));
   return qs;
 }
 
 // Batalla: sacar n preguntas distintas, mezclando tipos
-function mazo(scn, t) { return shuffle(preguntas(scn, t)); }
+// la pregunta de mapa sale siempre entre las tres primeras
+function mazo(scn, t, borders) {
+  const deck = shuffle(preguntas(scn, t, borders)), k = deck.findIndex(q => q.map);
+  if (k >= 0) deck.splice(Math.floor(Math.random() * 3), 0, ...deck.splice(k, 1));
+  return deck;
+}
 
-if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, mazo };
+if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, mazo, proyectar, origenAtaque };

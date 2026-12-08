@@ -49,6 +49,8 @@ const EU = [
   ({id:code, code, name, lat, lon, icon:F(code), cap, cur, cur100, trad, lang, facts:[]}));
 
 // ---------- IMPERIO ROMANO (hacia el año 117) ----------
+// preguntas sueltas para países que se quedarían cortos
+EU.find(t => t.id === 'IS').facts = [['¿Cómo se llaman los chorros de agua caliente que brotan del suelo en Islandia?','Géiseres',['Fiordos','Atolones','Oasis']]];
 const RM = [
  ['ES','Hispania',40,-4,'España','Tarraco',[
    ['¿Qué emperador, nacido en Itálica (Hispania), llevó el Imperio a su mayor extensión?','Trajano',['Nerón','Calígula','Augusto']],
@@ -77,7 +79,7 @@ const RM = [
  ['EG','Egipto',30,31,'Egipto','Alejandría',[
    ['¿Qué reina de Egipto se alió con Marco Antonio?','Cleopatra',['Boudica','Zenobia','Dido']],
    ['¿Qué río hacía de Egipto el granero de Roma?','El Nilo',['El Danubio','El Rin','El Tíber']],
-   ['¿Qué gran faro se alzaba en Alejandría?','El Faro de Alejandría',['El Coloso de Rodas','El Mausoleo de Halicarnaso','Los Jardines Colgantes']]]],
+   ['¿Cuál de las siete maravillas del mundo antiguo estaba en Alejandría?','El faro',['El coloso','El mausoleo','Los jardines colgantes']]]],
  ['SY','Siria',35.5,38,'Siria','Antioquía',[
    ['¿Qué reina de Palmira desafió a Roma en el siglo III?','Zenobia',['Cleopatra','Boudica','Dido']],
    ['¿Qué ciudad caravanera siria es famosa por sus columnas?','Palmira',['Petra','Éfeso','Pompeya']],
@@ -91,7 +93,7 @@ const RM = [
 // ---------- IMPERIO BRITÁNICO (hacia 1920) ----------
 const BR = [
  ['IN','India',28.6,77.2,'Nueva Delhi','Rupia india',[
-   ['La reina Victoria fue proclamada en 1876…','Emperatriz de la India',['Reina de África','Duquesa de Delhi','Virreina de Bengala']],
+   ['¿Con qué título fue proclamada la reina Victoria sobre la India en 1876?','Emperatriz',['Duquesa','Virreina','Princesa']],
    ['¿Quién lideró la independencia india con la no violencia?','Gandhi',['Churchill','Mandela','Bolívar']],
    ['¿En qué ciudad india está el Taj Mahal?','Agra',['Bombay','Calcuta','Madrás']]]],
  ['CA','Canadá',45.4,-75.7,'Ottawa','Dólar canadiense',[
@@ -101,7 +103,7 @@ const BR = [
  ['AU','Australia',-35.3,149.1,'Canberra','Dólar australiano',[
    ['¿Qué dos animales aparecen en su escudo?','Canguro y emú',['Koala y dingo','Canguro y koala','Emú y ornitorrinco']],
    ['¿Cómo se llama la gran roca sagrada aborigen del desierto?','Uluru',['Gibraltar','Machu Picchu','Kilimanjaro']],
-   ['¿Qué edificio con forma de velas hay en Sídney?','La Ópera de Sídney',['El Big Ben','El Coliseo','La Ópera Garnier']]]],
+   ['¿Qué ciudad australiana tiene un famoso teatro de ópera con forma de velas?','Sídney',['Melbourne','Brisbane','Perth']]]],
  ['ZA','Sudáfrica',-25.7,28.2,'Pretoria','Rand',[
    ['¿Quién fue el primer presidente negro tras el apartheid?','Nelson Mandela',['Gandhi','Nkrumah','Kenyatta']],
    ['Johannesburgo nació de la fiebre del…','Oro',['Plata','Petróleo','Cobre']],
@@ -126,13 +128,14 @@ const BR = [
  ['GI','Gibraltar',36.1,-5.35,null,'Libra de Gibraltar',[
    ['¿Qué tratado cedió Gibraltar a Gran Bretaña en 1713?','Tratado de Utrecht',['Tratado de Versalles','Tratado de Tordesillas','Paz de Westfalia']],
    ['¿Qué animales viven sueltos en el Peñón?','Macacos de Berbería',['Lémures','Gorilas','Alpacas']],
-   ['¿Qué estrecho vigila el Peñón?','El estrecho de Gibraltar',['El Bósforo','El estrecho de Ormuz','Los Dardanelos']],
+   ['¿Qué mar se une con el Atlántico en el estrecho que vigila el Peñón?','El Mediterráneo',['El mar Rojo','El mar Negro','El mar Báltico']],
    ['¿Con qué continente comparte el Peñón el estrecho?','África',['Asia','América','Oceanía']]]],
 ].map(([code,name,lat,lon,cap,cur,facts]) => ({id:name, name, lat, lon, icon:F(code), cap, cur, facts}));
 
 // ---------- IMPERIO ESPAÑOL (siglos XVI-XVII) ----------
 const SP = [
  ['MX','México',19.4,-99.1,'Ciudad de México','Peso mexicano',[
+   ['¿Qué pueblo construyó la ciudad de Chichén Itzá?','Los mayas',['Los incas','Los mapuches','Los guaraníes']],
    ['¿Quién conquistó el Imperio azteca?','Hernán Cortés',['Pizarro','Colón','Magallanes']],
    ['¿Cómo se llamaba la capital azteca?','Tenochtitlan',['Cuzco','Tikal','Cartagena']],
    ['¿Cuál de estos alimentos llegó de México a Europa?','El tomate',['La naranja','El arroz','El trigo']]]],
@@ -159,7 +162,7 @@ const SP = [
  ['PH','Filipinas',14.6,121,'Manila','Peso filipino',[
    ['¿Qué marino murió en la isla de Mactán en 1521?','Magallanes',['Elcano','Colón','Cortés']],
    ['¿De qué rey recibe su nombre el archipiélago?','Felipe II',['Carlos V','Felipe V','Fernando VII']],
-   ['¿Cómo se llamaba el galeón anual que cruzaba el Pacífico?','Galeón de Manila',['Armada Invencible','Nao Victoria','Santa María']]]],
+   ['¿Con qué puerto de México unía a Filipinas el galeón que cruzaba el Pacífico cada año?','Acapulco',['Veracruz','Cancún','Tampico']]]],
  ['BE','Flandes (Bélgica)',50.8,4.4,'Bruselas','Euro',[
    ['¿Cómo se llamaba la temida infantería española?','Los Tercios',['Las Legiones','Las Falanges','Los Hoplitas']],
    ['¿En qué ciudad flamenca nació el emperador Carlos V?','Gante',['Brujas','Amberes','Lieja']],
@@ -175,7 +178,9 @@ const DATA = {
  europa: {
    id:'europa', titulo:'Europa actual', icono:'🇪🇺', color:'#2a5d9f',
    desc:'Los 41 países de la Europa de hoy.', home:null, reach:5,
-   zoom:1, territorios:EU, flags:true, vista:{lon:[-26,46], lat:[33,68]}, r:13,
+   zoom:1, territorios:EU, flags:true,
+   // campos cuya respuesta se adivina por el nombre del país: no se preguntan
+   obvias:{'ES':['lang'], 'FR':['cur100','lang'], 'PT':['lang'], 'IT':['lang'], 'DE':['lang'], 'BE':['cur100'], 'LU':['cap','cur100'], 'CH':['cur'], 'AT':['cur100'], 'PL':['lang'], 'CZ':['cur','cur100','lang'], 'SK':['lang'], 'HU':['cur100','lang'], 'RO':['cur','lang'], 'BG':['cur100','trad','lang'], 'SE':['cur','lang'], 'NO':['cur','lang'], 'FI':['cur100'], 'IS':['cur','lang'], 'EE':['cur100','lang'], 'LV':['lang'], 'LT':['cur100','lang'], 'HR':['lang'], 'SI':['lang'], 'RS':['cur','lang'], 'BA':['trad'], 'ME':['lang'], 'MK':['cur','lang'], 'AL':['lang'], 'UA':['lang'], 'BY':['cur'], 'MD':['cur'], 'RU':['cur','lang'], 'AD':['cap']}, vista:{lon:[-26,46], lat:[33,68]}, r:13,
    campos:[
      {k:'cap', t:'¿Cuál es la capital de {name}?'},
      {k:'cur', t:'¿Qué moneda usa hoy {name}?'},
@@ -188,6 +193,7 @@ const DATA = {
    id:'roma', titulo:'Imperio Romano', icono:'🏛️', color:'#8a2b2b',
    desc:'Año 117 d.C.: Trajano lleva el Imperio a su máxima extensión.',
    home:{id:'Italia', name:'Italia (Roma)', lat:41.9, lon:12.5, icon:F('IT')}, reach:9,
+   obvias:{'Acaya (Grecia)':['mod'], 'Egipto':['mod'], 'Siria':['mod']},
    territorios:RM, vista:{lon:[-12,46], lat:[27,57]}, r:15,
    campos:[
      {k:'mod', t:'¿Qué país actual ocupa en buena parte la antigua {name}?'},
@@ -198,6 +204,7 @@ const DATA = {
    id:'britanico', titulo:'Imperio Británico', icono:'👑', color:'#5a2a7a',
    desc:'Hacia 1920: «el imperio en el que nunca se pone el sol».',
    home:{id:'Reino Unido', name:'Reino Unido (Londres)', lat:51.5, lon:-0.1, icon:F('GB')}, reach:0,
+   obvias:{'India':['cur'], 'Canadá':['cur'], 'Australia':['cur'], 'Jamaica':['cur'], 'Hong Kong':['cur'], 'Kenia':['cur'], 'Gibraltar':['cur']},
    territorios:BR, vista:{lon:[-130,180], lat:[-50,75]}, r:14,
    campos:[
      {k:'cap', t:'¿Cuál es la capital de {name}?'},
@@ -209,6 +216,7 @@ const DATA = {
    id:'espanol', titulo:'Imperio Español', icono:'🏰', color:'#a8741a',
    desc:'Siglos XVI y XVII: «donde nunca se pone el sol».',
    home:{id:'España', name:'España (Madrid)', lat:40.4, lon:-3.7, icon:F('ES')}, reach:0,
+   obvias:{'México':['cap','cur'], 'Colombia':['cur'], 'Chile':['cur'], 'Argentina':['cur'], 'Cuba':['cur'], 'Filipinas':['cur']},
    territorios:SP, vista:{lon:[-110,130], lat:[-57,57]}, r:13,
    campos:[
      {k:'cap', t:'¿Cuál es la capital actual de {name}?'},
