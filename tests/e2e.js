@@ -121,5 +121,40 @@
   expect(JSON.stringify(save.roma) === originalRome && save.expedicion.conq.length === 6,
     'La expedición alteró la campaña romana larga');
   document.title += ' expedicion=ok';
+  $('expeditionDialog').close();
+
+  // un combate a medias se retoma con las mismas vidas y la misma pregunta
+  const key = k => document.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
+  delete save.britanico; start(DATA.britanico);
+  const goal = [...atacables(G, conq)][0];
+  clickNode(goal);
+  key(String((B.q.ans + 1) % 4 + 1));
+  await wait(50);
+  expect(B.fails.length === 1 && save.britanico.battle.me === 2 && save.britanico.fails.length === 1, 'La tecla no responde o no se guarda al instante');
+  $('bMenu').click(); start(DATA.britanico);
+  expect($('battle').style.display === 'block' && B.i === goal && B.me === 2, 'Salir al menú esquiva el combate');
+  const asked = B.q.id;
+  save = JSON.parse(localStorage.getItem('cm_save_v1')); start(DATA.britanico);   // como al recargar
+  expect(B.q.id === asked && B.me === 2, 'Al recargar cambia la pregunta');
+  for (let shot = 0; shot < 3; shot++) await answer(B.q.ans);
+  expect(!save.britanico.battle && conq.has(goal), 'El combate retomado no se cierra');
+  $('bk').click();
+  // práctica: acertar quita el fallo sin tocar estrellas ni conquistas
+  const before = JSON.stringify([save.britanico.stars, save.britanico.conq]);
+  expect(!$('practiceButton').hidden && $('practiceButton').textContent.includes('(1)'), 'Falta el botón de práctica');
+  $('practiceButton').click();
+  expect($('battle').classList.contains('practice') && getComputedStyle($('arena')).display === 'none', 'La práctica no oculta la arena');
+  key(String(B.q.ans + 1));
+  await wait(50);
+  $('msg').querySelector('button').click(); await wait(50);
+  expect($('end').style.display === 'block' && save.britanico.fails.length === 0 &&
+    JSON.stringify([save.britanico.stars, save.britanico.conq]) === before, 'La práctica no limpia el fallo o altera la partida');
+  $('bk').click();
+  expect($('practiceButton').hidden, 'El botón sigue sin fallos');
+  // fallos guardados por la versión anterior (textos) pasan a ids
+  const old = preguntas(scn, scn.territorios[0], geography().borders)[0];
+  save.britanico.reviews = { [LANG]: [{ t: old.t, opts: old.opts, ans: old.ans }] }; draw();
+  expect(save.britanico.fails[0] === old.id && !save.britanico.reviews[LANG], 'No se migran los fallos antiguos');
+  document.title += ' practica=ok';
   document.body.setAttribute('data-r', document.title);
 })().catch(error => document.body.setAttribute('data-r', 'FAIL ' + error.stack.split('\n').slice(0,3).join(' | ')));

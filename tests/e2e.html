@@ -178,6 +178,11 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 #end .big{font-size:2.6rem}#end h2{margin:.3em 0}#end p{margin:.4em 0}
 .rev{max-height:34vh;overflow:auto;margin:8px auto}
 .review-map{display:block;max-width:min(250px,22vh*1.6);margin:.3rem 0}}
+#practiceButton{margin-bottom:8px}
+#opts:not(.map){counter-reset:op}
+#opts:not(.map) button::before{counter-increment:op;content:counter(op);display:inline-block;min-width:1.5em;margin-right:8px;border:1px solid currentColor;border-radius:5px;font-size:.75rem;line-height:1.5;opacity:.65;vertical-align:middle}
+#battle.practice #arena{display:none}
+#battle.practice .bwrap{display:block;max-width:700px}
 </style></head><body>
 <div id="langScreen" role="dialog" aria-label="Idioma / Language"><h2>⚔️ Elige idioma · Choose language</h2>
 <div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>
@@ -189,7 +194,7 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 <p data-t="how" style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio. Si pierdes, el enemigo recupera el territorio desde el que atacabas (nunca el de partida).</p></section>
 
 <section id="game"><div id="mapbox"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><div id="mapwrap"><svg id="svg"></svg></div></div>
-<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div><button class="btn" id="expeditionReport" data-t="expeditionReport" hidden>Ver resumen de la expedición</button><button class="btn" id="albumButton" data-t="album">Álbum de conquista</button></aside></section>
+<aside aria-labelledby="aTit"><h3 id="aTit"></h3><button class="btn" id="practiceButton" hidden></button><div id="aBody"></div><button class="btn" id="expeditionReport" data-t="expeditionReport" hidden>Ver resumen de la expedición</button><button class="btn" id="albumButton" data-t="album">Álbum de conquista</button></aside></section>
 
 <dialog id="album" aria-labelledby="albumTitle">
 <form method="dialog" class="album-head"><h2 id="albumTitle" data-t="album">Álbum de conquista</h2><button class="btn" data-t="close">Cerrar</button></form>

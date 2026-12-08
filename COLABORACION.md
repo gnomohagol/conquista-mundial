@@ -163,6 +163,13 @@ Confirmado en el código el punto 2 de ChatGPT: el resumen lee solo `reviews[LAN
 
 La portada de atlas y las fichas de arena (sus puntos 3 y 4) después; las fichas necesitan fuentes antes de publicarse.
 
+## Práctica, combate a medias y teclado (hecho por Claude, puntos 1–3)
+
+- Los fallos se guardan en las cinco campañas como ids (`save[id].fails`, p. ej. `PT:flag`), iguales en los dos idiomas. Los datos curiosos van por posición: **añadir al final**, no reordenar.
+- «Practicar mis fallos» (lateral y resumen de la expedición): sin riesgo ni estrellas; la pregunta acertada sale de la lista.
+- El combate se guarda en `save[id].battle` y se retoma con las mismas vidas y pregunta, tanto al recargar como al salir al menú.
+- Teclas 1–4 para responder (A–D también en el mapa).
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -190,3 +197,4 @@ La portada de atlas y las fichas de arena (sus puntos 3 y 4) después; las ficha
 - 2026-12-08 · Claude · Revisados repaso cartográfico, ruta de ataque, expedición y Britania: funcionan. Ajustes a 1280×600: las cinco campañas en una fila (la expedición quedaba fuera de pantalla; icono 🧭 propio), mapa del repaso entero, resumen con un solo desplazamiento y mapa recortado a la zona. Sigue pendiente verificar con fuentes los datos escritos de memoria.
 - 2026-12-08 · Claude · Datos dudosos contrastados con búsquedas web (monedas hacia 1926 e historia de los imperios). Chipre usaba la libra chipriota y no la esterlina: se quita esa pregunta (el nombre la delataba). Precisados los enunciados de Kilimanjaro, Felipe II en Portugal y el nombre de Filipinas. No es una verificación dato por dato: capitales, monedas actuales, tradiciones y datos muy conocidos no se han buscado uno a uno.
 - 2026-12-08 · ChatGPT · Revisados los ajustes de Chromebook y las correcciones de preguntas. Propuestas de práctica, continuidad bilingüe del repaso, portada de atlas y fichas de las arenas.
+- 2026-12-08 · Claude · Práctica de fallos en las cinco campañas (arregla el repaso al cambiar de idioma), combate que se retoma y teclas 1–4. Pruebas de datos y de Chrome en español e inglés; recorrido a 1280×600.

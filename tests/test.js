@@ -1,7 +1,7 @@
 // node tests/test.js  -> comprueba datos, grafo y preguntas de todas las campañas
 const fs = require('fs'), path = require('path');
 const src = ["data.js", "geo.js", "en.js", "logic.js"].map(f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8').replace(/if \(typeof module[^\n]*\n?/g, '')).join('\n');
-const { DATA, GEO, grafo, atacables, preguntas, mazo, origenAtaque, traducirDatos } = new Function(src + '\nreturn {DATA,GEO,grafo,atacables,preguntas,mazo,origenAtaque,traducirDatos};')();
+const { DATA, GEO, grafo, atacables, preguntas, preguntaPorId, mazo, origenAtaque, traducirDatos } = new Function(src + '\nreturn {DATA,GEO,grafo,atacables,preguntas,preguntaPorId,mazo,origenAtaque,traducirDatos};')();
 let errores = 0; const err = (m) => { errores++; console.log('ERROR', m); };
 for (const scn of Object.values(DATA)) {
   const g = grafo(scn);
@@ -56,6 +56,13 @@ for (const scn of Object.values(DATA)) for (const t of scn.territorios) for (let
   }
   const deck = mazo(scn, t, GEO[scn.id].borders), pos = deck.findIndex(q => q.map);
   if (pos < 0 || pos > 2) err(`${t.name}: la pregunta de mapa no sale al principio`);
+}
+// ids de pregunta: únicos, iguales en los dos idiomas y recuperables
+for (const scn of Object.values(DATA)) for (const t of scn.territorios) {
+  const b = GEO[scn.id].borders, ids = preguntas(scn, t, b).map(q => q.id);
+  const en = preguntas(EN[scn.id], EN[scn.id].territorios.find(x => x.id === t.id), b).map(q => q.id);
+  if (new Set(ids).size !== ids.length || String(ids) !== String(en)) err(t.name + ': ids repetidos o distintos en inglés');
+  if (!ids.every(id => preguntaPorId(EN[scn.id], id, b)?.id === id)) err(t.name + ': pregunta no recuperable por id');
 }
 // contraataque: se arriesga el último vecino conquistado, nunca el de partida
 const g0 = { adj: [[1, 2], [0, 2], [0, 1]] };

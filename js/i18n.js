@@ -17,7 +17,8 @@ const UI = {
   expedition: 'Expedición romana', expeditionDesc: 'Conquista cinco territorios y repasa los fallos al terminar.', expeditionDone: 'Expedición completada', expeditionReport: 'Ver resumen de la expedición', noMistakes: 'Sin preguntas pendientes de repaso.', britainDefender: 'Auxiliar romano de Britania',
   gaulDefender: 'Auxiliar romano de la Galia', victorySeal: 'Conquista de {name}', won: '¡Has conquistado {name}!', survivors: 'Soldados en pie: {n} · +{st} ⭐', hintCap: ' (máx. 2 por usar la pista)', campaignDone: '🏆 ¡Campaña completada!', back: 'Volver al mapa',
   lost: 'Tu ejército ha sido derrotado', resists: '{name} resiste. ¡Repasa y vuelve a intentarlo!',
-  risk: '⚠️ Si pierdes, cae {name}', stake: '⚠️ Atacas desde {name}: si pierdes, el enemigo lo recupera.', safe: '🛡️ Atacas desde tu territorio de partida: no puedes perderlo.', retaken: 'Contraataque: has perdido {name}.'
+  risk: '⚠️ Si pierdes, cae {name}', stake: '⚠️ Atacas desde {name}: si pierdes, el enemigo lo recupera.', safe: '🛡️ Atacas desde tu territorio de partida: no puedes perderlo.', retaken: 'Contraataque: has perdido {name}.',
+  practice: '📖 Practicar mis fallos ({n})', practiceStep: 'Práctica: pregunta {n} de {total}. Aquí no se pierde nada.', practiceAim: 'Si aciertas, la pregunta sale de tus fallos.', practiceHit: '✅ ¡Acierto! Sale de tus fallos.', practiceMiss: '❌ Respuesta: {a}. Sigue en tus fallos.', practiceDone: 'Práctica terminada', practiceResult: 'Aciertos: {ok} de {total}. Fallos pendientes: {left}.', resumed: '⚔️ Retomas el combate donde lo dejaste.'
  },
  en: {
   title: 'World Conquest', beta: 'beta', menu: 'Menu', pick: 'Choose your campaign',
@@ -32,7 +33,8 @@ const UI = {
   expedition: 'Roman expedition', expeditionDesc: 'Conquer five territories and review your mistakes at the end.', expeditionDone: 'Expedition complete', expeditionReport: 'View expedition summary', noMistakes: 'No questions to review.', britainDefender: 'Roman auxiliary in Britain',
   gaulDefender: 'Roman auxiliary in Gaul', victorySeal: '{name} conquered', won: '{name} conquered!', survivors: 'Soldiers standing: {n} · +{st} ⭐', hintCap: ' (max 2 after using the hint)', campaignDone: '🏆 Campaign complete!', back: 'Back to the map',
   lost: 'Your army has been defeated', resists: '{name} holds out. Review and try again!',
-  risk: '⚠️ Lose and {name} falls', stake: '⚠️ Attacking from {name}: lose and the enemy takes it back.', safe: '🛡️ Attacking from your starting territory: it cannot be lost.', retaken: 'Counter-attack: you have lost {name}.'
+  risk: '⚠️ Lose and {name} falls', stake: '⚠️ Attacking from {name}: lose and the enemy takes it back.', safe: '🛡️ Attacking from your starting territory: it cannot be lost.', retaken: 'Counter-attack: you have lost {name}.',
+  practice: '📖 Practise my mistakes ({n})', practiceStep: 'Practice: question {n} of {total}. Nothing at stake.', practiceAim: 'Get it right and it leaves your mistakes list.', practiceHit: '✅ Correct! Removed from your mistakes.', practiceMiss: '❌ Answer: {a}. It stays on your list.', practiceDone: 'Practice finished', practiceResult: 'Correct: {ok} of {total}. Mistakes left: {left}.', resumed: '⚔️ You pick up the battle where you left it.'
  }
 };
 const T = (k, p = {}) => UI[LANG][k].replace(/\{(\w+)\}/g, (_, n) => p[n]);

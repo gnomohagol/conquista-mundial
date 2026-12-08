@@ -102,19 +102,26 @@ function preguntas(scn, t, borders = []) {
     const f = distractores(t[c.k], pool);
     if (f.length < 3) continue;
     const txt = ((scn['t_' + c.k] || {})[t.name]) || c.t.replace('{name}', t.name);
-    qs.push(mk(txt, t[c.k], f));
+    qs.push(mk(txt, t[c.k], f, { k: c.k }));
   }
   const texto = GENERATED[scn.language] || GENERATED.es;
   const pon = k => texto[k].replace('{name}', t.name);
   if (scn.flags) {
-    qs.push(mk(pon('flag'), t.icon, distractores(t.icon, otros.map(x => x.icon)), { flags: true }));
+    qs.push(mk(pon('flag'), t.icon, distractores(t.icon, otros.map(x => x.icon)), { flags: true, k: 'flag' }));
     const frontera = preguntaFrontera(scn, t, borders, pon('border'));
-    if (frontera) qs.push(frontera);
+    if (frontera) qs.push({ ...frontera, k: 'border' });
   }
   const mapa = preguntaMapa(scn, t, pon('map'));
-  if (mapa) qs.push(mapa);
-  for (const [q, a, w] of t.facts || []) qs.push(mk(q, a, w));
-  return qs;
+  if (mapa) qs.push({ ...mapa, k: 'map' });
+  (t.facts || []).forEach(([q, a, w], n) => qs.push(mk(q, a, w, { k: 'f' + n })));
+  // id estable e independiente del idioma (los datos curiosos van por posición: añadir al final)
+  return qs.map(q => ({ ...q, id: t.id + ':' + q.k }));
+}
+
+// reconstruye en el idioma activo una pregunta guardada por su id
+function preguntaPorId(scn, id, borders) {
+  const t = scn.territorios.find(x => id.startsWith(x.id + ':'));
+  return t ? preguntas(scn, t, borders).find(q => q.id === id) : undefined;
 }
 
 // Batalla: sacar n preguntas distintas, mezclando tipos
@@ -125,4 +132,4 @@ function mazo(scn, t, borders) {
   return deck;
 }
 
-if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, mazo, proyectar, origenAtaque, origenRuta };
+if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, preguntaPorId, mazo, proyectar, origenAtaque, origenRuta };

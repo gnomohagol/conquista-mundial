@@ -66,6 +66,7 @@ function start(c) {
   $('menu').style.display = 'none'; $('game').style.display = 'grid';
   const narrow = matchMedia('(max-width: 600px)').matches;
   zoom = narrow ? 2.6 : scn.zoom || 1; draw(); centerMap();
+  if (s?.battle && atacables(G, conq).has(s.battle.i)) battle(s.battle.i, s.battle);   // un combate a medias no se esquiva
 }
 // con el mapa ampliado, deja a la vista el territorio de partida (o el centro si aún no se ha elegido)
 function centerMap() {
@@ -121,6 +122,8 @@ function draw() {
   $('hCamp').textContent = scn.icono + ' ' + scn.titulo; $('hProg').textContent = T('conquered', { n: done, total }); $('hStars').textContent = '⭐ ' + stars();
   drawTerritoryList(eleccion, att, done === total, mapTargets);
   $('expeditionReport').hidden = scn !== expedition || done !== total;
+  const pending = failedQuestions().length;
+  $('practiceButton').hidden = !pending; $('practiceButton').textContent = T('practice', { n: pending });
 }
 function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
   const panel = $('aBody');
@@ -279,15 +282,39 @@ function soldiers(el, n, total) {
   if (el.id === 'meS') $('meUnits').textContent = T('standing', { n, total });
   if (el.id === 'enS') $('enUnits').textContent = T('standing', { n, total });
 }
-function battle(i) {
+// ---------- fallos guardados y combate a medias ----------
+const record = () => save[scn.id] ||= { conq: [...conq], stars: 0 };
+function savePending(changes) {
+  record().battle = { i: B.i, me: B.me, en: B.en, hinted: B.hinted, q: B.q.id, ...changes };
+  persist();
+}
+function addFail(id) { const s = record(); s.fails = [...new Set([...(s.fails || []), id])]; persist(); }
+function failedQuestions() {
+  const s = save[scn.id];
+  if (!s) return [];
+  const borders = geography().borders;
+  if (s.reviews?.[LANG]) {   // formato anterior: guardaba los textos
+    const all = scn.territorios.flatMap(t => preguntas(scn, t, borders));
+    const ids = s.reviews[LANG].map(old => all.find(q => q.t === old.t)?.id).filter(Boolean);
+    s.fails = [...new Set([...(s.fails || []), ...ids])];
+    delete s.reviews[LANG];
+    persist();
+  }
+  return (s.fails || []).map(id => preguntaPorId(scn, id, borders)).filter(Boolean);
+}
+
+function battle(i, pending) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scene = battleScene(t);
-  B = { i, t, scene, quick, me: HITS, en: HITS, origin: origenAtaque(G, conq, i), deck: mazo(scn, t, geography().borders), n: 0, busy: false, hinted: false, fails: [] };
+  B = { i, t, scene, quick, me: pending?.me ?? HITS, en: pending?.en ?? HITS, origin: origenAtaque(G, conq, i), deck: mazo(scn, t, geography().borders), n: 0, busy: false, hinted: Boolean(pending?.hinted), fails: [] };
+  const k = B.deck.findIndex(q => q.id === pending?.q);
+  if (k > 0) B.deck.unshift(...B.deck.splice(k, 1));   // vuelve la misma pregunta
+  $('battle').classList.remove('practice');
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
   $('meN').textContent = T('yourArmy'); $('enN').textContent = t.name;   // sin bandera: se pregunta por ella
   $('stake').textContent = B.origin === null ? T('safe') : T('stake', G.N[B.origin]);
-  soldiers($('meS'), HITS, HITS); soldiers($('enS'), HITS, HITS); $('msg').textContent = '';
+  soldiers($('meS'), B.me, HITS); soldiers($('enS'), B.en, HITS); $('msg').textContent = '';
   $('battle').classList.toggle('illustrated', Boolean(scene));
   $('battle').dataset.scene = scene?.landscape || '';
   $('enF').classList.toggle('local-unit', Boolean(scene?.defender));
@@ -295,11 +322,15 @@ function battle(i) {
   $('arena').classList.toggle('quick', quick);
   loadFrames(quick ? 1 : FRAMES);
   for (const side of ['me', 'en']) { $(side + 'F').classList.remove('fallen', 'hurt'); setFrame(side, 0); }
+  if (B.me <= 0 || B.en <= 0) return fin(B.en <= 0);   // se cerró justo tras la última respuesta
   nextQ();
+  if (pending) $('msg').textContent = T('resumed');
 }
 function nextQ() {
-  const q = B.q = B.deck[B.n % B.deck.length]; B.n++; B.busy = false; $('hint').style.display = B.hinted ? 'none' : 'inline-block';
-  $('qbig').textContent = q.big || ''; $('qtxt').textContent = q.t; $('msg').textContent = T('aim');
+  const q = B.q = B.deck[B.n % B.deck.length]; B.n++; B.busy = false; $('hint').style.display = B.hinted || B.practice ? 'none' : 'inline-block';
+  $('qbig').textContent = q.big || ''; $('qtxt').textContent = q.t; $('msg').textContent = T(B.practice ? 'practiceAim' : 'aim');
+  if (B.practice) $('stake').textContent = T('practiceStep', { n: B.n, total: B.deck.length });
+  else savePending();
   const o = $('opts'); o.innerHTML = ''; o.className = q.map ? 'map' : q.flags ? 'flags' : '';
   q.opts.forEach((txt, k) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => answer(k); o.appendChild(b); });
   drawQuizMap(q);
@@ -382,21 +413,68 @@ async function attack(from, to, onHit) {
   const done = throwAnim(from, release); await rel; await fly(from, to); hurt(to); onHit(); await done;
 }
 async function answer(k) {
-  if (B.busy) return; B.busy = true;
-  const q = B.q, ok = k === q.ans, bs = $('opts').children;
-  bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); $('opts').classList.add('done'); [...bs].forEach(b => b.disabled = true);
-  if (ok) { beep([660, 880], .1); $('msg').textContent = T('hit'); await attack('me', 'en', () => { B.en--; soldiers($('enS'), B.en, HITS); $('enS').children[B.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); if (B.en <= 0) $('enF').classList.add('fallen'); }
-  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = T('miss', { a: q.opts[q.ans] }); await attack('en', 'me', () => { B.me--; soldiers($('meS'), B.me, HITS); $('meS').children[B.me].classList.add('impact'); }); if (B.me <= 0) $('meF').classList.add('fallen'); }
-  if (ok) await new Promise(r => setTimeout(r, B.quick ? 220 : 500));
-  else { B.fails.push(q); await new Promise(r => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = T('next'); b.style.marginLeft = '10px'; b.onclick = r; $('msg').appendChild(b); b.focus(); }); }
-  if (B.en <= 0) return fin(true); if (B.me <= 0) return fin(false);
+  const b = B;
+  if (b.busy) return; b.busy = true;
+  const q = b.q, ok = k === q.ans, bs = $('opts').children;
+  bs[q.ans].classList.add('ok'); if (!ok) bs[k].classList.add('no'); $('opts').classList.add('done'); [...bs].forEach(o => o.disabled = true);
+  if (b.practice) return practiceAnswer(b, ok);
+  // el resultado se guarda antes de la animación: recargar ya no lo borra
+  if (!ok) { b.fails.push(q); addFail(q.id); }
+  savePending({ me: b.me - (ok ? 0 : 1), en: b.en - (ok ? 1 : 0), q: null });
+  if (ok) { beep([660, 880], .1); $('msg').textContent = T('hit'); await attack('me', 'en', () => { b.en--; soldiers($('enS'), b.en, HITS); $('enS').children[b.en].classList.add('impact'); beep([200, 120], .12, 'sawtooth'); }); }
+  else { beep([160, 120], .15, 'sawtooth'); $('msg').textContent = T('miss', { a: q.opts[q.ans] }); await attack('en', 'me', () => { b.me--; soldiers($('meS'), b.me, HITS); $('meS').children[b.me].classList.add('impact'); }); }
+  if (B !== b) return;   // se salió al menú a media animación
+  if (b.en <= 0) $('enF').classList.add('fallen');
+  if (b.me <= 0) $('meF').classList.add('fallen');
+  if (ok) await new Promise(r => setTimeout(r, b.quick ? 220 : 500));
+  else await continueButton();
+  if (B !== b) return;
+  if (b.en <= 0) return fin(true); if (b.me <= 0) return fin(false);
   nextQ();
 }
+function continueButton() {
+  return new Promise(r => { const o = document.createElement('button'); o.className = 'btn'; o.textContent = T('next'); o.style.marginLeft = '10px'; o.onclick = r; $('msg').appendChild(o); o.focus(); });
+}
+
+// ---------- práctica de fallos: sin ejércitos, sin riesgo y sin estrellas ----------
+function practice() {
+  const deck = shuffle(failedQuestions());
+  if (!deck.length) return;
+  $('expeditionDialog').close();
+  B = { practice: true, deck, n: 0, ok: 0, busy: false };
+  $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
+  $('battle').classList.remove('illustrated'); $('battle').classList.add('practice'); $('battle').dataset.scene = '';
+  nextQ();
+}
+async function practiceAnswer(b, ok) {
+  if (ok) { b.ok++; save[scn.id].fails = save[scn.id].fails.filter(id => id !== b.q.id); persist(); beep([660, 880], .1); }
+  else beep([160, 120], .15, 'sawtooth');
+  $('msg').textContent = T(ok ? 'practiceHit' : 'practiceMiss', { a: b.q.opts[b.q.ans] });
+  await continueButton();
+  if (B !== b) return;
+  if (b.n < b.deck.length) return nextQ();
+  $('qbox').style.display = 'none'; const e = $('end'); e.style.display = 'block';
+  e.innerHTML = `<div class="big">📖</div><h2>${T('practiceDone')}</h2><p>${T('practiceResult', { ok: b.ok, total: b.deck.length, left: failedQuestions().length })}</p><button class="btn" id="bk">${T('back')}</button>`;
+  $('bk').onclick = () => { $('battle').style.display = 'none'; draw(); };
+}
+$('practiceButton').onclick = practice;
+
+// teclas 1-4 (en el mapa, también A-D)
+document.addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !$('langScreen').hidden ||
+    $('battle').style.display !== 'block' || $('qbox').style.display === 'none') return;
+  const key = e.key.toLowerCase();
+  const k = $('qarea').classList.contains('map') ? Math.max('1234'.indexOf(key), 'abcd'.indexOf(key)) : '1234'.indexOf(key);
+  const option = $('opts').children[k];
+  if (option && !option.disabled) option.click();
+});
+
 $('hint').onclick = () => {
   if (!B || B.busy || B.hinted) return; B.hinted = true; $('hint').style.display = 'none';
   const bs = [...$('opts').children]; const wrong = bs.map((_, k) => k).filter(k => k !== B.q.ans);
   shuffle(wrong).slice(0, 2).forEach(k => { bs[k].classList.add('gone'); bs[k].disabled = true; });
   $('msg').textContent = T('hintUsed');
+  savePending();
 };
 function renderReview(container, failures) {
   if (!failures.length) return;
@@ -446,22 +524,21 @@ $('expeditionReport').onclick = () => {
   seals.className = 'expedition-seals';
   for (const i of conq) if (i !== 0) seals.appendChild(victorySeal(G.N[i]));
   summary.appendChild(seals);
-  const mistakes = save[scn.id].reviews?.[LANG] || [];
-  if (mistakes.length) renderReview(summary, mistakes);
-  else summary.append(T('noMistakes'));
+  const mistakes = failedQuestions();
+  if (mistakes.length) {
+    const again = document.createElement('button');
+    again.className = 'btn';
+    again.textContent = T('practice', { n: mistakes.length });
+    again.onclick = practice;
+    summary.appendChild(again);
+    renderReview(summary, mistakes);
+  } else summary.append(T('noMistakes'));
   $('expeditionDialog').showModal();
 };
 
 function fin(win) {
   $('qbox').style.display = 'none'; const e = $('end'); e.style.display = 'block';
-  if (scn === expedition && B.fails.length) {
-    save[scn.id] ||= { conq: [...conq], stars: 0 };
-    save[scn.id].reviews ||= {};
-    const previous = save[scn.id].reviews[LANG] || [];
-    const missed = [...previous, ...B.fails];
-    save[scn.id].reviews[LANG] = [...new Map(missed.map(q => [q.t, q])).values()];
-    saveNow();
-  }
+  delete record().battle; persist();
   if (win) {
     const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
