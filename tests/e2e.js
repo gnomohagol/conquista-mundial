@@ -199,12 +199,15 @@
   clickNode(idx('Portugal'));
   expect($('meImg').src.includes('/conquista/espanol/') && $('enImg').src.includes('/conquista/espanol/'),
     'Faltan las figuras del Imperio español fuera de América');
+  const token = () => getComputedStyle($('enS').children[0]).backgroundImage;
+  expect(!$('battle').classList.contains('vs-rival') && token().includes('espanol-ficha'), 'Ficha del defensor equivocada en solitario');
   for (let shot = 0; shot < 3; shot++) await answer(B.q.ans);
   $('bk').click();
   fastButton.setAttribute('aria-pressed', 'false');
   clickNode(idx('Cuba'));
   expect($('meImg').src.includes('/conquista/espanol/') && $('enImg').src.includes('/conquista/americano/'),
     'No se muestran los dos vídeos de conquista en América');
+  expect(!$('battle').classList.contains('vs-rival') && token().includes('americano-ficha'), 'Ficha americana equivocada');
   expect(FR.espanol.length === 30 && FR.americano.length === 30, 'Faltan fotogramas de conquista');
   await answer(B.q.ans);
   expect(B.en === 2, 'No se resolvió el ataque animado del soldado español');

@@ -350,7 +350,7 @@ function battle(i, pending) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const turn = scn.duel ? duel().turn : 0;
-  const vsRival = scn.duel && duel().sides[1 - turn].includes(i);
+  const vsRival = Boolean(scn.duel) && duel().sides[1 - turn].includes(i);   // toggle() exige un booleano
   let scene = battleScene(t);
   if (vsRival && scene) scene = { landscape: scene.landscape };   // defiende el ejército rival, no el local
   const spanish = (scn.base || scn.id) === 'espanol';
