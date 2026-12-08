@@ -30,6 +30,8 @@ fastButton.onclick = () => {
 const expedition = {
   ...DATA.roma,
   id: 'expedicion',
+  icono: '🧭',
+  color: '#8a5a2b',
   titulo: T('expedition'),
   desc: T('expeditionDesc'),
   territorios: DATA.roma.territorios.filter(t =>
@@ -434,6 +436,9 @@ $('expeditionReport').onclick = () => {
   map.removeAttribute('id');
   map.style.width = '100%';
   map.classList.add('expedition-map');
+  map.style.maxHeight = '';
+  const pts = G.N.map(n => proyectar(scn, n)), xs = pts.map(p => p.x), ys = pts.map(p => p.y), pad = 45;
+  map.setAttribute('viewBox', [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad].join(' '));
   map.setAttribute('role', 'img');
   map.setAttribute('aria-label', T('expeditionDone'));
   summary.replaceChildren(map);

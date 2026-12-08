@@ -166,6 +166,8 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 .expedition-map{height:clamp(120px,33vh,270px);background:#193648;border-radius:8px;pointer-events:none}
 .expedition-seals{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
 .expedition-seals .victory-seal{min-height:0;padding:.3rem .6rem;font-size:.85rem}
+@media(min-width:900px){#menu{max-width:1200px}#menu .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#expeditionSummary .rev{max-height:none;overflow:visible}
 /* Pantallas apaisadas y bajas (Chromebook de 11"): arena a la izquierda, pregunta a la derecha */
 @media(min-width:900px) and (max-height:850px){
 .bwrap{max-width:1300px;min-height:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center;align-items:center}
@@ -174,7 +176,8 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 #end,.illustrated #end{margin-top:0;padding:10px}
 #qbig{font-size:3.6rem}
 #end .big{font-size:2.6rem}#end h2{margin:.3em 0}#end p{margin:.4em 0}
-.rev{max-height:34vh;overflow:auto;margin:8px auto}}
+.rev{max-height:34vh;overflow:auto;margin:8px auto}
+.review-map{display:block;max-width:min(250px,22vh*1.6);margin:.3rem 0}}
 </style></head><body>
 <div id="langScreen" role="dialog" aria-label="Idioma / Language"><h2>⚔️ Elige idioma · Choose language</h2>
 <div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>
