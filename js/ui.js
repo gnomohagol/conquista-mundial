@@ -27,12 +27,23 @@ fastButton.onclick = () => {
   localStorage.setItem('cm_fast', enabled ? '1' : '0');
 };
 
+const expedition = {
+  ...DATA.roma,
+  id: 'expedicion',
+  titulo: T('expedition'),
+  desc: T('expeditionDesc'),
+  territorios: DATA.roma.territorios.filter(t =>
+    ['Galia', 'Hispania', 'Britania', 'Germania', 'Dacia'].includes(t.id))
+};
+
+const geography = () => GEO[scn === expedition ? 'roma' : scn.id];
+
 // ---------- menú ----------
 function showMenu() {
   $('menu').style.display = 'block'; $('game').style.display = 'none';
   $('hCamp').textContent = 'Beta ' + VERSION.split(' ')[1]; $('hProg').textContent = ''; $('hStars').textContent = '';
   $('camps').innerHTML = '';
-  for (const c of Object.values(DATA)) {
+  for (const c of [...Object.values(DATA), expedition]) {
     const s = save[c.id], n = s ? s.conq.length - (c.home ? 1 : 0) : 0, tot = c.territorios.length;
     const d = document.createElement('div'); d.className = 'camp'; d.style.borderTopColor = c.color;
     d.innerHTML = `<div class="ic">${c.icono}</div><h3>${c.titulo}</h3><p>${c.desc}</p>
@@ -73,7 +84,7 @@ $('zm').onclick = () => { zoom = Math.max(1, zoom - 0.4); applyZoom(); };
 const stars = () => (save[scn.id] || { stars: 0 }).stars;
 function isLandRoute(i, j) {
   const a = G.N[i].id, b = G.N[j].id;
-  return (GEO[scn.id].borders || []).some(([x, y]) =>
+  return (geography().borders || []).some(([x, y]) =>
     (a === x && b === y) || (a === y && b === x));
 }
 
@@ -91,22 +102,23 @@ function draw() {
   // rejilla suave
   for (let lo = Math.ceil(lo0 / 10) * 10; lo < lo1; lo += 10) { const x = px({ lon: lo, lat: 0 }).x; h += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#ffffff10"/>`; }
   for (let la = Math.ceil(la0 / 10) * 10; la < la1; la += 10) { const y = px({ lon: 0, lat: la }).y; h += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#ffffff10"/>`; }
-  const geo = GEO[scn.id];
+  const geo = geography();
   h += `<path class="land" d="${geo.land}"/>`;
   G.N.forEach((n, i) => { const d = geo.regs[n.id]; if (!d) return; const st = conq.has(i) ? 'mine' : (att.has(i) || eleccion) ? 'att' : 'free';
     h += `<path class="reg ${st}" data-i="${i}" d="${d}"><title>${n.name}</title></path>`; });
   G.edges.forEach(([i, j]) => { const a = px(G.N[i]), b = px(G.N[j]); const hot = (conq.has(i) && att.has(j)) || (conq.has(j) && att.has(i));
     const land = isLandRoute(i, j);
-    h += `<line class="edge${land ? ' land' : ''}${hot ? ' hot' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`; });
+    h += `<line data-edge="${Math.min(i,j)}-${Math.max(i,j)}" class="edge${land ? ' land' : ''}${hot ? ' hot' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`; });
   G.N.forEach((n, i) => { const p = px(n), r = scn.r * 0.62; const mine = conq.has(i), a = att.has(i) || eleccion;
     h += `<g class="node ${mine ? 'mine' : a ? 'att' : 'free'}" data-i="${i}"><title>${n.name}</title><circle cx="${p.x}" cy="${p.y}" r="${r}"/>
-      <text class="fl" x="${p.x}" y="${p.y + 1}" font-size="${r * 1.3}">${n.icon}</text><text class="nm" x="${p.x}" y="${p.y + r + 12}">${n.name}</text></g>`; });
+      <text class="fl" x="${p.x}" y="${p.y + 1}" font-size="${r * 1.3}">${n.icon}</text><text class="nm" x="${p.x}" y="${p.y + r + 12}">${n.name}</text><text class="risk-shield" x="${p.x + r + 4}" y="${p.y - r}">🛡</text></g>`; });
   sv.innerHTML = h;
   const mapTargets = sv.querySelectorAll('.node,.reg');
   mapTargets.forEach(target => target.onclick = () => clickNode(Number(target.dataset.i)));
   const total = G.N.length - (scn.home ? 1 : 0), done = conq.size - (scn.home ? 1 : 0);
   $('hCamp').textContent = scn.icono + ' ' + scn.titulo; $('hProg').textContent = T('conquered', { n: done, total }); $('hStars').textContent = '⭐ ' + stars();
   drawTerritoryList(eleccion, att, done === total, mapTargets);
+  $('expeditionReport').hidden = scn !== expedition || done !== total;
 }
 function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
   const panel = $('aBody');
@@ -147,10 +159,21 @@ function drawTerritoryList(choosingOrigin, attackable, completed, mapTargets) {
     panel.appendChild(button);
   }
 
+  let preview = null;
   const highlight = (i, active) => {
-    buttons.get(i).classList.toggle('highlight', active);
+    if (!active && preview !== i) return;
+    if (preview !== null) buttons.get(preview).classList.remove('highlight');
+    preview = active ? i : null;
+    const targetIndex = active ? Number(i) : null;
+    const origin = targetIndex === null ? null : origenRuta(G, conq, targetIndex);
+    const risk = targetIndex === null ? null : origenAtaque(G, conq, targetIndex);
+    const edge = origin === null ? '' : [origin, targetIndex].sort((a, b) => a - b).join('-');
+    $('svg').querySelectorAll('[data-edge]').forEach(line =>
+      line.classList.toggle('route-preview', line.dataset.edge === edge));
+    if (active) buttons.get(i).classList.add('highlight');
     for (const target of mapTargets) {
-      if (target.dataset.i === i) target.classList.toggle('highlight', active);
+      target.classList.toggle('highlight', active && target.dataset.i === i);
+      target.classList.toggle('at-risk', risk !== null && Number(target.dataset.i) === risk);
     }
   };
 
@@ -173,15 +196,16 @@ function clickNode(i) {
   if (!atacables(G, conq).has(i)) return;
   battle(i);
 }
-function saveNow(extraStars = 0) { save[scn.id] = { conq: [...conq], stars: stars() + extraStars }; persist(); }
+function saveNow(extraStars = 0) { save[scn.id] = { ...save[scn.id], conq: [...conq], stars: stars() + extraStars }; persist(); }
 
 const BATTLE_SCENES = {
   roma: {
     Hispania: { landscape: 'hispania' },
+    Britania: { landscape: 'britania', defender: 'assets/britania-auxiliar.webp', alt: 'britainDefender' },
     Galia: { landscape: 'galia', defender: 'assets/galia-auxiliar.webp', alt: 'gaulDefender' }
   }
 };
-const battleScene = territory => BATTLE_SCENES[scn.id]?.[territory.id];
+const battleScene = territory => BATTLE_SCENES[scn === expedition ? 'roma' : scn.id]?.[territory.id];
 
 function victorySeal(territory) {
   const seal = document.createElement('span');
@@ -212,7 +236,7 @@ $('albumButton').onclick = () => {
     const svgNS = 'http://www.w3.org/2000/svg';
     const map = document.createElementNS(svgNS, 'svg');
     map.setAttribute('role', 'img');
-    const outline = GEO[scn.id].regs[territory.id];
+    const outline = geography().regs[territory.id];
     map.setAttribute('aria-label', T(outline ? 'outline' : 'location') + territory.name);
     const shape = document.createElementNS(svgNS, outline ? 'path' : 'circle');
     if (outline) shape.setAttribute('d', outline);
@@ -257,7 +281,7 @@ function battle(i) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scene = battleScene(t);
-  B = { i, t, scene, quick, me: HITS, en: HITS, origin: origenAtaque(G, conq, i), deck: mazo(scn, t, GEO[scn.id].borders), n: 0, busy: false, hinted: false, fails: [] };
+  B = { i, t, scene, quick, me: HITS, en: HITS, origin: origenAtaque(G, conq, i), deck: mazo(scn, t, geography().borders), n: 0, busy: false, hinted: false, fails: [] };
   $('battle').style.display = 'block'; $('end').style.display = 'none'; $('qbox').style.display = 'block';
   $('meN').textContent = T('yourArmy'); $('enN').textContent = t.name;   // sin bandera: se pregunta por ella
   $('stake').textContent = B.origin === null ? T('safe') : T('stake', G.N[B.origin]);
@@ -284,20 +308,26 @@ function drawQuizMap(q) {
   $('qarea').classList.toggle('map', Boolean(q.map));
   map.innerHTML = '';
   if (!q.map) return;
-  const pts = q.map.map(id => proyectar(scn, G.N.find(n => n.id === id)));
-  const xs = pts.map(p => p.x), ys = pts.map(p => p.y), span = a => Math.max(...a) - Math.min(...a), mid = a => (Math.max(...a) + Math.min(...a)) / 2;
-  const w = Math.max(span(xs) * 1.35, span(ys) * 1.35 * 1.6, 260), h = w / 1.6, { W, H } = pts[0];
-  const fit = (c, size, max) => size > max ? (max - size) / 2 : Math.min(Math.max(c - size / 2, 0), max - size);
-  const x0 = fit(mid(xs), w, W), y0 = fit(mid(ys), h, H);
-  map.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`);
-  const geo = GEO[scn.id];
-  map.innerHTML = `<path class="qland" d="${geo.land}"/>` + Object.entries(geo.regs).map(([id, d]) => `<path class="qreg" data-k="${q.map.indexOf(id)}" d="${d}"/>`).join('');
+  const { pts, x0, y0, w, h } = drawMapCrop(map, q);
   map.querySelectorAll('.qreg').forEach(path => { if (path.dataset.k >= 0) path.onclick = () => { const b = $('opts').children[path.dataset.k]; if (!b.disabled) answer(Number(path.dataset.k)); }; });
   [...$('opts').children].forEach((b, k) => {
     b.dataset.name = q.opts[k]; b.textContent = 'ABCD'[k];
     b.style.left = (pts[k].x - x0) / w * 100 + '%'; b.style.top = (pts[k].y - y0) / h * 100 + '%';
   });
 }
+
+function drawMapCrop(map, q) {
+  const pts = q.map.map(id => proyectar(scn, G.N.find(n => n.id === id)));
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y), span = a => Math.max(...a) - Math.min(...a), mid = a => (Math.max(...a) + Math.min(...a)) / 2;
+  const w = Math.max(span(xs) * 1.35, span(ys) * 1.35 * 1.6, 260), h = w / 1.6, { W, H } = pts[0];
+  const fit = (c, size, max) => size > max ? (max - size) / 2 : Math.min(Math.max(c - size / 2, 0), max - size);
+  const x0 = fit(mid(xs), w, W), y0 = fit(mid(ys), h, H);
+  map.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`);
+  const geo = geography();
+  map.innerHTML = `<path class="qland" d="${geo.land}"/>` + Object.entries(geo.regs).map(([id, d]) => `<path class="qreg" data-k="${q.map.indexOf(id)}" d="${d}"/>`).join('');
+  return { pts, x0, y0, w, h };
+}
+
 // ---- legionarios animados (fotogramas de vídeo recortados; ver tools/prep_legionarios.py) ----
 const FRAMES = 30, RELEASE = 18;
 const FR = { me: [], en: [] };
@@ -366,22 +396,86 @@ $('hint').onclick = () => {
   shuffle(wrong).slice(0, 2).forEach(k => { bs[k].classList.add('gone'); bs[k].disabled = true; });
   $('msg').textContent = T('hintUsed');
 };
-function repaso() { return B.fails.length ? `<div class="rev"><b>${T('review')}</b><ul>${B.fails.map(q => `<li>${q.t.replace(/</g, '&lt;')}${q.map ? '' : ` → <b>${q.opts[q.ans]}</b>`}</li>`).join('')}</ul></div>` : ''; }
+function renderReview(container, failures) {
+  if (!failures.length) return;
+  const review = document.createElement('section');
+  review.className = 'rev';
+  const heading = document.createElement('strong');
+  heading.textContent = T('review');
+  review.appendChild(heading);
+  const items = document.createElement('ul');
+  for (const q of failures) {
+    const item = document.createElement('li');
+    const correct = q.opts[q.ans];
+    item.textContent = q.t + ' → ' + correct;
+    if (q.map) {
+      const map = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      map.classList.add('review-map');
+      map.setAttribute('aria-hidden', 'true');
+      const { pts } = drawMapCrop(map, q);
+      map.querySelector(`[data-k="${q.ans}"]`)?.classList.add('review-correct');
+      const pin = document.createElementNS(map.namespaceURI, 'circle');
+      pin.setAttribute('cx', pts[q.ans].x);
+      pin.setAttribute('cy', pts[q.ans].y);
+      pin.setAttribute('r', '8');
+      pin.classList.add('review-pin');
+      map.appendChild(pin);
+      item.appendChild(map);
+    }
+    items.appendChild(item);
+  }
+  review.appendChild(items);
+  container.appendChild(review);
+}
+
+$('expeditionReport').onclick = () => {
+  const summary = $('expeditionSummary');
+  const map = $('svg').cloneNode(true);
+  map.removeAttribute('id');
+  map.style.width = '100%';
+  map.classList.add('expedition-map');
+  map.setAttribute('role', 'img');
+  map.setAttribute('aria-label', T('expeditionDone'));
+  summary.replaceChildren(map);
+  const seals = document.createElement('div');
+  seals.className = 'expedition-seals';
+  for (const i of conq) if (i !== 0) seals.appendChild(victorySeal(G.N[i]));
+  summary.appendChild(seals);
+  const mistakes = save[scn.id].reviews?.[LANG] || [];
+  if (mistakes.length) renderReview(summary, mistakes);
+  else summary.append(T('noMistakes'));
+  $('expeditionDialog').showModal();
+};
+
 function fin(win) {
   $('qbox').style.display = 'none'; const e = $('end'); e.style.display = 'block';
+  if (scn === expedition && B.fails.length) {
+    save[scn.id] ||= { conq: [...conq], stars: 0 };
+    save[scn.id].reviews ||= {};
+    const previous = save[scn.id].reviews[LANG] || [];
+    const missed = [...previous, ...B.fails];
+    save[scn.id].reviews[LANG] = [...new Map(missed.map(q => [q.t, q])).values()];
+    saveNow();
+  }
   if (win) {
     const st = Math.min(B.me, B.hinted ? 2 : 3); conq.add(B.i); saveNow(st); beep([523, 659, 784, 1046], .14);
     const all = conq.size === G.N.length;
-    e.innerHTML = `<div class="big">🏴</div><h2>${T('won', B.t)}</h2><p>${T('survivors', { n: B.me, st })}${B.hinted ? T('hintCap') : ''}</p><div class="sold" id="survivors"></div>${repaso()}${all ? `<h2>${T('campaignDone')}</h2>` : ''}<button class="btn" id="bk">${T('back')}</button>`;
+    e.innerHTML = `<div class="big">🏴</div><h2>${T('won', B.t)}</h2><p>${T('survivors', { n: B.me, st })}${B.hinted ? T('hintCap') : ''}</p><div class="sold" id="survivors"></div><div class="battle-review"></div>${all ? `<h2>${T('campaignDone')}</h2>` : ''}<button class="btn" id="bk">${T('back')}</button>`;
     if (B.scene) e.querySelector('.big').replaceWith(victorySeal(B.t));
     soldiers($('survivors'), B.me, HITS);
   } else {
     beep([300, 220, 150], .2, 'sawtooth');
     let counter = '';
     if (B.origin !== null) { conq.delete(B.origin); saveNow(); counter = `<p class="counter">⚔️ ${T('retaken', G.N[B.origin])}</p>`; }
-    e.innerHTML = `<div class="big">💀</div><h2>${T('lost')}</h2><p>${T('resists', B.t)}</p>${counter}${repaso()}<button class="btn" id="bk">${T('back')}</button>`;
+    e.innerHTML = `<div class="big">💀</div><h2>${T('lost')}</h2><p>${T('resists', B.t)}</p>${counter}<div class="battle-review"></div><button class="btn" id="bk">${T('back')}</button>`;
   }
-  $('bk').onclick = () => { $('battle').style.display = 'none'; draw(); };
+  renderReview(e.querySelector('.battle-review'), B.fails);
+  $('bk').onclick = () => {
+    $('battle').style.display = 'none';
+    draw();
+    if (!$('expeditionReport').hidden) $('expeditionReport').click();
+  };
 }
 showMenu();
-if (location.hash.slice(1) in DATA) start(DATA[location.hash.slice(1)]);
+if (location.hash === '#expedicion') start(expedition);
+else if (location.hash.slice(1) in DATA) start(DATA[location.hash.slice(1)]);

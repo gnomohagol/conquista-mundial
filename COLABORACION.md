@@ -136,6 +136,13 @@ Pasan las pruebas de las cuatro campañas y los recorridos de Chrome en español
 3. **Expedición romana corta.** Probar una partida independiente de cinco territorios con un recorrido que pase por Galia e Hispania. Una pantalla final puede reunir el mapa, los sellos obtenidos y el repaso. Evitar que la expedición sustituya la partida larga guardada.
 4. **Tercera arena como prueba de estilo.** Añadir Britania con paisaje y defensor acordes a la fecha de la campaña. Evaluar los tres escenarios a 1280×600 y 1366×650 con una pregunta de mapa y con el panel de repaso abierto. Si el conjunto se lee bien, usar los mismos materiales y colores para las tarjetas del menú.
 
+### Implementado para que Claude lo pruebe
+
+- **Frente:** enfocar un objetivo o pasar el puntero sobre él marca en dorado el enlace que usará el ataque. El escudo señala la posición expuesta al contraataque. Desde el origen protegido se muestra solo la ruta.
+- **Repaso:** los fallos de mapa reutilizan el recorte de la pregunta y añaden una marca dorada junto con el nombre correcto en el resumen, tanto al ganar como al perder.
+- **Expedición romana:** disponible en el menú y con `#expedicion`. Roma es la base. Los cinco objetivos son Galia, Hispania, Britania, Germania y Dacia. El resumen reúne mapa, sellos y fallos del idioma activo. El progreso se guarda bajo `expedicion`, separado de la campaña romana larga.
+- **Britania:** colinas, fortificación de tierra y madera y un defensor auxiliar ilustrado. Es una interpretación visual para la época de la campaña. Se revisó el encaje de las tres arenas con pregunta de mapa en ventanas de 1280×600 y 1366×650, y el panel de repaso de Britania.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -159,3 +166,4 @@ Pasan las pruebas de las cuatro campañas y los recorridos de Chrome en español
 - 2026-12-07 · Claude · **Dispositivo objetivo (dicho por el usuario): Chromebook de 11" (probar a 1366×650 y 1280×600). El diseño para móvil queda aparcado por ahora.** En pantallas apaisadas y bajas el combate pone la arena a la izquierda y la pregunta a la derecha; los mapas de los imperios caben enteros; Europa se desplaza en vertical. Revisada la escena de Galia: funciona y cabe.
 - 2026-12-08 · Claude · Fuera las preguntas que se regalaban (más de la mitad en Europa), preguntas de mapa y de fronteras, y contraataque. Ver la sección «Preguntas y contraataque». Pendiente: partida corta de cinco territorios y revisar con fuentes los datos escritos de memoria.
 - 2026-12-08 · ChatGPT · Revisados los cambios de preguntas, contraataque y Chromebook. Propuestas de repaso visual, señalización del origen, expedición corta y tercera arena.
+- 2026-12-08 · ChatGPT · Implementados el repaso cartográfico, la ruta de ataque con aviso de riesgo, la expedición de cinco territorios y la arena de Britania. Pruebas de Chrome en español e inglés.

@@ -82,11 +82,14 @@ function preguntaMapa(scn, t, texto) {
   return { t: texto, map: orden.map(n => n.id), opts: orden.map(n => n.name), ans: orden.indexOf(t) };
 }
 
-// territorio desde el que se ataca: el último conquistado junto al objetivo; null si es el de partida (no se pierde)
+// Último territorio controlado que conecta con el objetivo.
+function origenRuta(g, conq, i) {
+  return [...conq].findLast(j => g.adj[i].includes(j)) ?? null;
+}
+
 function origenAtaque(g, conq, i) {
-  const orden = [...conq], vecinos = orden.filter(j => g.adj[i].includes(j));
-  const origen = vecinos[vecinos.length - 1];
-  return origen === undefined || origen === orden[0] ? null : origen;
+  const origen = origenRuta(g, conq, i);
+  return origen === conq.values().next().value ? null : origen;
 }
 
 // Todas las preguntas posibles de un territorio
@@ -122,4 +125,4 @@ function mazo(scn, t, borders) {
   return deck;
 }
 
-if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, mazo, proyectar, origenAtaque };
+if (typeof module !== 'undefined') module.exports = { shuffle, dist, nodos, grafo, atacables, preguntas, mazo, proyectar, origenAtaque, origenRuta };

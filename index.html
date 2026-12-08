@@ -152,6 +152,20 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 #opts.map.done button::after{content:attr(data-name);position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.8rem;color:#fff;background:#0b0907cc;border-radius:5px;padding:0 5px}
 #stake{font-size:.85rem;opacity:.85;margin:6px 0}
 .route-source.risk{color:#ffb36b}.counter{color:#ffb36b;font-weight:bold}
+.edge.route-preview{stroke:#ffe09a;stroke-width:4}
+.risk-shield{display:none;pointer-events:none;fill:#ffe09a;font-size:18px;paint-order:stroke;stroke:#18282d;stroke-width:2px}
+.node.at-risk .risk-shield{display:block}
+.review-map{max-width:250px;margin:.45rem 0;background:#1d3a4f;border-radius:6px;pointer-events:none}
+.review-map .review-correct{fill:#4c9968}
+.review-pin{fill:#ffe09a;stroke:#243037;stroke-width:2;vector-effect:non-scaling-stroke}
+[data-scene="britania"]{--landscape:url(assets/britania-colinas.webp)}
+[data-scene="britania"] #enS span{background-image:url(assets/britania-auxiliar.webp)}
+#expeditionReport{margin-top:8px}
+#expeditionDialog{color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:12px;width:min(760px,94vw);max-height:88vh}
+#expeditionDialog::backdrop{background:#0b0907cc}
+.expedition-map{height:clamp(120px,33vh,270px);background:#193648;border-radius:8px;pointer-events:none}
+.expedition-seals{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px}
+.expedition-seals .victory-seal{min-height:0;padding:.3rem .6rem;font-size:.85rem}
 /* Pantallas apaisadas y bajas (Chromebook de 11"): arena a la izquierda, pregunta a la derecha */
 @media(min-width:900px) and (max-height:850px){
 .bwrap{max-width:1300px;min-height:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center;align-items:center}
@@ -172,11 +186,15 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 <p data-t="how" style="opacity:.7;font-size:.85rem;margin-top:24px">Cómo se juega: empieza con un territorio. Ataca los vecinos que brillan en rojo. Cada ataque es un duelo de preguntas: acierta 3 veces antes de que el enemigo acierte 3 y conquistarás el territorio. Si pierdes, el enemigo recupera el territorio desde el que atacabas (nunca el de partida).</p></section>
 
 <section id="game"><div id="mapbox"><div id="zoom"><button id="zm">−</button><button id="zp">+</button></div><div id="mapwrap"><svg id="svg"></svg></div></div>
-<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div><button class="btn" id="albumButton" data-t="album">Álbum de conquista</button></aside></section>
+<aside aria-labelledby="aTit"><h3 id="aTit"></h3><div id="aBody"></div><button class="btn" id="expeditionReport" data-t="expeditionReport" hidden>Ver resumen de la expedición</button><button class="btn" id="albumButton" data-t="album">Álbum de conquista</button></aside></section>
 
 <dialog id="album" aria-labelledby="albumTitle">
 <form method="dialog" class="album-head"><h2 id="albumTitle" data-t="album">Álbum de conquista</h2><button class="btn" data-t="close">Cerrar</button></form>
 <div id="albumCards"></div>
+</dialog>
+<dialog id="expeditionDialog" aria-labelledby="expeditionTitle">
+<form method="dialog" class="album-head"><h2 id="expeditionTitle" data-t="expeditionDone">Expedición completada</h2><button class="btn" data-t="close">Cerrar</button></form>
+<div id="expeditionSummary"></div>
 </dialog>
 <div id="battle"><div class="bwrap">
  <div class="arena" id="arena">

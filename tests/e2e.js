@@ -72,6 +72,10 @@
   const far = [...atacables(G, conq)].find(i => origenAtaque(G, conq, i) === canada);
   expect(far !== undefined, 'Ningún objetivo se ataca desde Canadá');
   expect($('aBody').querySelector(`[data-i="${far}"] .risk`), 'La lista no avisa del riesgo');
+  $('aBody').querySelector(`[data-i="${far}"]`).focus();
+  const riskEdge = [canada, far].sort((a, b) => a - b).join('-');
+  expect($('svg').querySelector(`[data-edge="${riskEdge}"].route-preview`) &&
+    $('svg').querySelector(`.node.at-risk[data-i="${canada}"]`), 'No se resalta la ruta con riesgo');
   clickNode(far);
   expect(B.origin === canada && !$('enN').textContent.includes(G.N[far].icon), 'Origen o bandera del marcador incorrectos');
   // pregunta de mapa: cuatro marcas sin nombre
@@ -84,7 +88,38 @@
   }
   expect(!conq.has(canada) && conq.has(0) && !save.britanico.conq.includes(canada) && save.britanico.stars === 3, 'El contraataque no recupera Canadá');
   expect($('end').querySelector('.counter'), 'Falta el aviso de contraataque');
+  expect($('end').querySelector('.review-map .review-pin'), 'Falta la solución visual tras perder');
   $('bk').click();
   document.title += ' contraataque=ok';
+  const originalRome = JSON.stringify(save.roma);
+  start(expedition);
+  fastButton.setAttribute('aria-pressed', 'true');
+  for (const id of ['Galia', 'Hispania', 'Britania', 'Germania', 'Dacia']) {
+    const target = idx(id);
+    const button = $('aBody').querySelector(`[data-i="${target}"]`);
+    expect(button, 'El recorrido de la expedición está bloqueado: ' + id);
+    button.focus();
+    if (id === 'Galia') {
+      expect($('svg').querySelector('.route-preview') && !$('svg').querySelector('.node.at-risk'),
+        'Falta la ruta desde el origen protegido');
+    }
+    button.click();
+    if (id === 'Britania') {
+      expect($('battle').dataset.scene === 'britania' && $('enImg').src.endsWith('britania-auxiliar.webp'), 'Falta el arte de Britania');
+      B.n = B.deck.findIndex(q => q.map); nextQ();
+      const miss = answer((B.q.ans + 1) % 4);
+      await wait(50);
+      $('msg').querySelector('button').click();
+      await miss;
+    }
+    for (let shot = 0; shot < 3; shot++) await answer(B.q.ans);
+    if (id === 'Britania') expect($('end').querySelector('.review-map .review-pin'), 'Falta la solución visual tras ganar');
+    $('bk').click();
+  }
+  expect($('expeditionDialog').open && $('expeditionSummary').querySelectorAll('.victory-seal').length === 5 &&
+    $('expeditionSummary').querySelector('.review-pin'), 'Resumen incompleto de la expedición');
+  expect(JSON.stringify(save.roma) === originalRome && save.expedicion.conq.length === 6,
+    'La expedición alteró la campaña romana larga');
+  document.title += ' expedicion=ok';
   document.body.setAttribute('data-r', document.title);
 })().catch(error => document.body.setAttribute('data-r', 'FAIL ' + error.stack.split('\n').slice(0,3).join(' | ')));
