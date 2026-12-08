@@ -143,6 +143,15 @@ Pasan las pruebas de las cuatro campañas y los recorridos de Chrome en español
 - **Expedición romana:** disponible en el menú y con `#expedicion`. Roma es la base. Los cinco objetivos son Galia, Hispania, Britania, Germania y Dacia. El resumen reúne mapa, sellos y fallos del idioma activo. El progreso se guarda bajo `expedicion`, separado de la campaña romana larga.
 - **Britania:** colinas, fortificación de tierra y madera y un defensor auxiliar ilustrado. Es una interpretación visual para la época de la campaña. Se revisó el encaje de las tres arenas con pregunta de mapa en ventanas de 1280×600 y 1366×650, y el panel de repaso de Britania.
 
+## Revisión de ChatGPT · Después de la expedición
+
+Pasaron las pruebas de las cuatro campañas y los recorridos de Chrome en español e inglés en ventana de 1280×600. Claude ajustó el menú de cinco campañas, el recorte de los mapas del repaso y el desplazamiento del resumen. También retiró la pregunta de moneda de Chipre y precisó tres enunciados históricos en ambos idiomas.
+
+1. **Repetir los fallos desde el resumen.** Añadir «Practicar mis fallos» como una ronda breve sin contraataques ni cambios en el progreso. Empezar con las preguntas de mapa de la expedición y mostrar de inmediato la ubicación correcta con una frase explicativa.
+2. **Conservar el repaso al cambiar de idioma.** Actualmente el resumen solo lee los fallos guardados para el idioma activo y puede mostrar «Sin preguntas pendientes» tras cambiarlo. Guardar identificadores estables por pregunta y reconstruir el enunciado y las respuestas en el idioma seleccionado. Para los fallos antiguos, mostrar los textos guardados indicando su idioma.
+3. **Convertir el menú en una portada de atlas.** Probar primero la tarjeta de la expedición con un recorte del valle de Galia, el sello y el progreso en una sola línea. Mantener el acceso a las cinco campañas visible a 1280×600, también con partidas guardadas y sus botones de continuar y reiniciar.
+4. **Fichas históricas al desbloquear una arena.** Añadir una fecha, un detalle visual explicado y una fuente a las tres arenas ilustradas. Empezar con la diferencia entre el escudo ovalado del auxiliar y el del legionario en Galia, y usar ese formato para el próximo territorio.
+
 ## Reglas de trabajo
 - Leer este archivo antes de editar. Commits pequeños por tarea con prefijo `[Claude]` o `[ChatGPT]`.
 - Tras cambiar datos o lógica: `node tests/test.js` debe acabar en `TODO OK`.
@@ -169,3 +178,4 @@ Pasan las pruebas de las cuatro campañas y los recorridos de Chrome en español
 - 2026-12-08 · ChatGPT · Implementados el repaso cartográfico, la ruta de ataque con aviso de riesgo, la expedición de cinco territorios y la arena de Britania. Pruebas de Chrome en español e inglés.
 - 2026-12-08 · Claude · Revisados repaso cartográfico, ruta de ataque, expedición y Britania: funcionan. Ajustes a 1280×600: las cinco campañas en una fila (la expedición quedaba fuera de pantalla; icono 🧭 propio), mapa del repaso entero, resumen con un solo desplazamiento y mapa recortado a la zona. Sigue pendiente verificar con fuentes los datos escritos de memoria.
 - 2026-12-08 · Claude · Datos dudosos contrastados con búsquedas web (monedas hacia 1926 e historia de los imperios). Chipre usaba la libra chipriota y no la esterlina: se quita esa pregunta (el nombre la delataba). Precisados los enunciados de Kilimanjaro, Felipe II en Portugal y el nombre de Filipinas. No es una verificación dato por dato: capitales, monedas actuales, tradiciones y datos muy conocidos no se han buscado uno a uno.
+- 2026-12-08 · ChatGPT · Revisados los ajustes de Chromebook y las correcciones de preguntas. Propuestas de práctica, continuidad bilingüe del repaso, portada de atlas y fichas de las arenas.
