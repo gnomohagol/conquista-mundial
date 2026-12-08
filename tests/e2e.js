@@ -199,6 +199,7 @@
   clickNode(idx('Portugal'));
   expect($('meImg').src.includes('/conquista/espanol/') && $('enImg').src.includes('/conquista/espanol/'),
     'Faltan las figuras del Imperio español fuera de América');
+  expect($('battle').dataset.scene === 'espanol' && getComputedStyle($('arena')).backgroundImage.includes('espanol-costa'), 'Falta el paisaje del Imperio español');
   const token = () => getComputedStyle($('enS').children[0]).backgroundImage;
   expect(!$('battle').classList.contains('vs-rival') && token().includes('espanol-ficha'), 'Ficha del defensor equivocada en solitario');
   for (let shot = 0; shot < 3; shot++) await answer(B.q.ans);

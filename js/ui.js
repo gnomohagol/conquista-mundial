@@ -251,7 +251,9 @@ const BATTLE_SCENES = {
     Galia: { landscape: 'galia', defender: 'assets/galia-auxiliar.webp', alt: 'gaulDefender' }
   }
 };
-const battleScene = territory => BATTLE_SCENES[scn.base || scn.id]?.[territory.id];
+// campañas con un único paisaje para todos sus territorios (pintado con tools/gen_paisaje.py)
+const CAMPAIGN_SCENES = { espanol: { landscape: 'espanol' } };
+const battleScene = territory => BATTLE_SCENES[scn.base || scn.id]?.[territory.id] ?? CAMPAIGN_SCENES[scn.base || scn.id];
 
 function victorySeal(territory) {
   const seal = document.createElement('span');
