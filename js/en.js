@@ -396,7 +396,7 @@ Chelín keniano|Kenyan shilling
 Jirafas|Giraffes
 Elefantes|Elephants
 Leones|Lions
-¿Qué gran montaña nevada se ve desde Kenia, en la frontera con Tanzania?|Which great snow-capped mountain can be seen from Kenya, across the Tanzanian border?
+¿Qué montaña nevada de Tanzania, la más alta de África, se ve desde el sur de Kenia?|Which snow-capped mountain in Tanzania, the highest in Africa, can be seen from southern Kenya?
 Libra de Gibraltar|Gibraltar pound
 ¿Qué tratado cedió Gibraltar a Gran Bretaña en 1713?|Which treaty ceded Gibraltar to Britain in 1713?
 Paz de Westfalia|Peace of Westphalia
@@ -480,7 +480,7 @@ Té|Tea
 Filipinas|Philippines
 Peso filipino|Philippine peso
 ¿Qué marino murió en la isla de Mactán en 1521?|Which navigator died on Mactan Island in 1521?
-¿De qué rey recibe su nombre el archipiélago?|After which king is the archipelago named?
+¿En honor de qué príncipe, luego rey de España, se bautizó el archipiélago?|The archipelago was named in honour of which prince, later king of Spain?
 Felipe II|Philip II
 Carlos V|Charles V
 Felipe V|Philip V
@@ -506,7 +506,7 @@ Guerra de los Ochenta Años|Eighty Years' War
 Guerra de los Cien Años|Hundred Years' War
 Guerra de las Rosas|Wars of the Roses
 Guerra de Sucesión|War of Succession
-¿Qué rey de España fue coronado también rey de Portugal en 1580?|Which king of Spain was also crowned king of Portugal in 1580?
+¿Qué rey de España pasó a reinar también en Portugal tras la crisis de 1580?|Which king of Spain also became ruler of Portugal after the crisis of 1580?
 Carlos I|Charles I
 Fernando el Católico|Ferdinand the Catholic
 Alfonso XIII|Alfonso XIII

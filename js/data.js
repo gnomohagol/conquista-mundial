@@ -43,7 +43,7 @@ const EU = [
  ['MD','Moldavia',47.2,28.5,'Chisináu','Leu moldavo',null,'Fiesta nacional del vino','Rumano'],
  ['RU','Rusia',55.7,37.6,'Moscú','Rublo ruso','Rublo soviético','Matrioskas','Ruso'],
  ['MT','Malta',35.9,14.4,'La Valeta','Euro','Libra esterlina','El luzzu (barca de colores)',null],
- ['CY','Chipre',35,33,'Nicosia','Euro','Libra esterlina','Queso halloumi','Griego'],
+ ['CY','Chipre',35,33,'Nicosia','Euro',null,'Queso halloumi','Griego'],
  ['AD','Andorra',42.5,1.55,'Andorra la Vella','Euro',null,'El contrapàs (danza)',null],
 ].map(([code,name,lat,lon,cap,cur,cur100,trad,lang]) =>
   ({id:code, code, name, lat, lon, icon:F(code), cap, cur, cur100, trad, lang, facts:[]}));
@@ -124,7 +124,7 @@ const BR = [
  ['KE','Kenia',-1.3,36.8,'Nairobi','Chelín keniano',[
    ['¿Cómo se llama el pueblo pastor famoso por sus túnicas rojas?','Masái',['Maorí','Inuit','Tuareg']],
    ['¿Qué animales protagonizan la gran migración del Masái Mara?','Ñus',['Jirafas','Elefantes','Leones']],
-   ['¿Qué gran montaña nevada se ve desde Kenia, en la frontera con Tanzania?','Kilimanjaro',['Everest','Mont Blanc','Aconcagua']]]],
+   ['¿Qué montaña nevada de Tanzania, la más alta de África, se ve desde el sur de Kenia?','Kilimanjaro',['Everest','Mont Blanc','Aconcagua']]]],
  ['GI','Gibraltar',36.1,-5.35,null,'Libra de Gibraltar',[
    ['¿Qué tratado cedió Gibraltar a Gran Bretaña en 1713?','Tratado de Utrecht',['Tratado de Versalles','Tratado de Tordesillas','Paz de Westfalia']],
    ['¿Qué animales viven sueltos en el Peñón?','Macacos de Berbería',['Lémures','Gorilas','Alpacas']],
@@ -161,14 +161,14 @@ const SP = [
    ['¿Quién llegó a Cuba en 1492?','Cristóbal Colón',['Pizarro','Cortés','Magallanes']]]],
  ['PH','Filipinas',14.6,121,'Manila','Peso filipino',[
    ['¿Qué marino murió en la isla de Mactán en 1521?','Magallanes',['Elcano','Colón','Cortés']],
-   ['¿De qué rey recibe su nombre el archipiélago?','Felipe II',['Carlos V','Felipe V','Fernando VII']],
+   ['¿En honor de qué príncipe, luego rey de España, se bautizó el archipiélago?','Felipe II',['Carlos V','Felipe V','Fernando VII']],
    ['¿Con qué puerto de México unía a Filipinas el galeón que cruzaba el Pacífico cada año?','Acapulco',['Veracruz','Cancún','Tampico']]]],
  ['BE','Flandes (Bélgica)',50.8,4.4,'Bruselas','Euro',[
    ['¿Cómo se llamaba la temida infantería española?','Los Tercios',['Las Legiones','Las Falanges','Los Hoplitas']],
    ['¿En qué ciudad flamenca nació el emperador Carlos V?','Gante',['Brujas','Amberes','Lieja']],
    ['¿Cómo se llamó la guerra de 1568 a 1648 contra los Países Bajos rebeldes?','Guerra de los Ochenta Años',['Guerra de los Cien Años','Guerra de las Rosas','Guerra de Sucesión']]]],
  ['PT','Portugal',38.7,-9.1,'Lisboa','Euro',[
-   ['¿Qué rey de España fue coronado también rey de Portugal en 1580?','Felipe II',['Carlos I','Fernando el Católico','Alfonso XIII']],
+   ['¿Qué rey de España pasó a reinar también en Portugal tras la crisis de 1580?','Felipe II',['Carlos I','Fernando el Católico','Alfonso XIII']],
    ['¿En qué año volvió Portugal a ser independiente de la Monarquía hispánica?','1640',['1580','1492','1700']],
    ['¿Qué navegante portugués llegó a la India por mar en 1498?','Vasco da Gama',['Magallanes','Colón','Pizarro']]]],
 ].map(([code,name,lat,lon,cap,cur,facts]) => ({id:name, name, lat, lon, icon:F(code), cap, cur, facts}));
