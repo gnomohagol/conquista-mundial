@@ -194,5 +194,25 @@
   expect(JSON.stringify([save.europa, save.britanico]) === solo, 'El duelo alteró las partidas en solitario');
   $('bMenu').click(); document.querySelector('[data-mode="solo"]').click();
   document.title += ' duelo=ok';
+  start(DATA.espanol);
+  fastButton.setAttribute('aria-pressed', 'true');
+  clickNode(idx('Portugal'));
+  expect($('meImg').src.includes('/conquista/espanol/') && $('enImg').src.includes('/conquista/espanol/'),
+    'Faltan las figuras del Imperio español fuera de América');
+  for (let shot = 0; shot < 3; shot++) await answer(B.q.ans);
+  $('bk').click();
+  fastButton.setAttribute('aria-pressed', 'false');
+  clickNode(idx('Cuba'));
+  expect($('meImg').src.includes('/conquista/espanol/') && $('enImg').src.includes('/conquista/americano/'),
+    'No se muestran los dos vídeos de conquista en América');
+  expect(FR.espanol.length === 30 && FR.americano.length === 30, 'Faltan fotogramas de conquista');
+  await answer(B.q.ans);
+  expect(B.en === 2, 'No se resolvió el ataque animado del soldado español');
+  const missed = answer((B.q.ans + 1) % 4);
+  await wait(2300);
+  $('msg').querySelector('button').click();
+  await missed;
+  expect(B.me === 2 && !$('arena').querySelector('.pilum'), 'No se resolvió el contraataque animado');
+  document.title += ' conquista=ok';
   document.body.setAttribute('data-r', document.title);
 })().catch(error => document.body.setAttribute('data-r', 'FAIL ' + error.stack.split('\n').slice(0,3).join(' | ')));

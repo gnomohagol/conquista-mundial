@@ -196,6 +196,13 @@ header .btn{padding:5px 10px;min-width:40px;min-height:36px}header .lbl{position
 #battle.red-turn.vs-rival #enS span,#battle.red-turn.neutral:not([data-scene="galia"],[data-scene="britania"]) #enS span{background-image:url(assets/legionario-azul.webp)}
 #battle.vs-rival:not(.red-turn)[data-scene] #enS span{background-image:url(assets/legionario-granate.webp)}
 #battle.neutral .fighter.en:not(.local-unit) img,#battle.neutral #enS span{filter:grayscale(.85)}
+#battle.spanish-campaign .fighter.me{--x:-13%}
+#battle.spanish-campaign .fighter.en{--x:13%}
+#battle.spanish-campaign .fighter.me img,#battle.spanish-campaign.american-defender .fighter.en img{scale:1 1}
+#battle.spanish-campaign:not(.american-defender) .fighter.en img{scale:-1 1;filter:sepia(.26)}
+#battle.spanish-campaign #meS span,#battle.spanish-campaign #enS span,#battle.spanish-campaign #survivors span{background-image:url(assets/conquista/espanol-ficha.webp)}
+#battle.spanish-campaign.american-defender #enS span{background-image:url(assets/conquista/americano-ficha.webp);filter:none}
+#battle.spanish-campaign .sold .dead{filter:grayscale(1)}
 </style></head><body>
 <div id="langScreen" role="dialog" aria-label="Idioma / Language"><h2>⚔️ Elige idioma · Choose language</h2>
 <div class="row"><button class="btn" data-lang="es" lang="es">🇪🇸 Español</button><button class="btn" data-lang="en" lang="en">🇬🇧 English</button></div></div>

@@ -344,6 +344,8 @@ function failedQuestions() {
   return (s.fails || []).map(id => preguntaPorId(scn, id, borders)).filter(Boolean);
 }
 
+const AMERICAN_TERRITORIES = new Set(['México', 'Perú', 'Colombia', 'Chile', 'Argentina', 'Cuba']);
+
 function battle(i, pending) {
   const t = G.N[i];
   const quick = fastButton.getAttribute('aria-pressed') === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -351,7 +353,13 @@ function battle(i, pending) {
   const vsRival = scn.duel && duel().sides[1 - turn].includes(i);
   let scene = battleScene(t);
   if (vsRival && scene) scene = { landscape: scene.landscape };   // defiende el ejército rival, no el local
-  DIR = turn ? { me: 'rojo', en: 'azul' } : { me: 'azul', en: 'rojo' };
+  const spanish = (scn.base || scn.id) === 'espanol';
+  const american = spanish && !vsRival && AMERICAN_TERRITORIES.has(t.id);
+  DIR = spanish ? { me: 'espanol', en: american ? 'americano' : 'espanol' }
+    : turn ? { me: 'rojo', en: 'azul' } : { me: 'azul', en: 'rojo' };
+  $('battle').classList.toggle('spanish-campaign', spanish);
+  $('battle').classList.toggle('american-defender', american);
+  $('meImg').alt = T(spanish ? 'spanishFighter' : 'yourLeg');
   $('battle').classList.toggle('red-turn', turn === 1);
   $('battle').classList.toggle('vs-rival', vsRival);
   $('battle').classList.toggle('neutral', Boolean(scn.duel) && !vsRival);
@@ -371,7 +379,7 @@ function battle(i, pending) {
   $('battle').classList.toggle('illustrated', Boolean(scene));
   $('battle').dataset.scene = scene?.landscape || '';
   $('enF').classList.toggle('local-unit', Boolean(scene?.defender));
-  $('enImg').alt = T(scene?.alt || 'enemyLeg');
+  $('enImg').alt = T(spanish ? (american ? 'americanFighter' : 'spanishFighter') : scene?.alt || 'enemyLeg');
   $('arena').classList.toggle('quick', quick);
   loadFrames(quick ? 1 : FRAMES);
   for (const side of ['me', 'en']) { $(side + 'F').classList.remove('fallen', 'hurt'); setFrame(side, 0); }
@@ -420,14 +428,20 @@ function drawMapCrop(map, q) {
 
 // ---- legionarios animados (fotogramas de vídeo recortados; ver tools/prep_legionarios.py) ----
 const FRAMES = 30, RELEASE = 18;
-const FR = { azul: [], rojo: [] };
+const FR = { azul: [], rojo: [], espanol: [], americano: [] };
+const frameSets = {
+  azul: { folder: 'legionarios/azul', release: RELEASE },
+  rojo: { folder: 'legionarios/rojo', release: RELEASE },
+  espanol: { folder: 'conquista/espanol', release: 20, embeddedEffect: true },
+  americano: { folder: 'conquista/americano', release: 20, embeddedEffect: true }
+};
 let DIR = { me: 'azul', en: 'rojo' };   // color de cada lado; en el turno rojo se intercambian
 function loadFrames(count) {
   for (const [side, dir] of Object.entries(DIR)) {
     if (side === 'en' && B.scene?.defender) continue;
     for (let i = FR[dir].length; i < count; i++) {
       const frame = new Image();
-      frame.src = `assets/legionarios/${dir}/${String(i).padStart(2, '0')}.webp`;
+      frame.src = `assets/${frameSets[dir].folder}/${String(i).padStart(2, '0')}.webp`;
       FR[dir].push(frame);
     }
   }
@@ -437,8 +451,9 @@ function setFrame(side, i) {
 }
 function throwAnim(side, onRelease) {      // reproduce el lanzamiento; llama a onRelease al soltar el pilum
   return new Promise(res => {
+    const release = frameSets[DIR[side]].release;
     let i = 0; const t = setInterval(() => {
-      setFrame(side, i); if (i === RELEASE) onRelease(); i++;
+      setFrame(side, i); if (i === release) onRelease(); i++;
       if (i >= FRAMES) { clearInterval(t); setTimeout(() => { setFrame(side, 0); res(); }, 150); }
     }, 42);
   });
@@ -468,7 +483,13 @@ async function attack(from, to, onHit) {
     return;
   }
   let release; const rel = new Promise(r => { release = r; });
-  const done = throwAnim(from, release); await rel; await fly(from, to); hurt(to); onHit(); await done;
+  const embeddedEffect = frameSets[DIR[from]].embeddedEffect;
+  const done = throwAnim(from, release);
+  await rel;
+  if (!embeddedEffect) await fly(from, to);
+  hurt(to);
+  onHit();
+  await done;
 }
 async function answer(k) {
   const b = B;
